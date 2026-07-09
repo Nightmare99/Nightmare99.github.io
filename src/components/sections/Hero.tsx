@@ -1,141 +1,205 @@
+import { useEffect, useState } from "react"
 import { motion } from "framer-motion"
-import { Github, Linkedin, Mail, Code2 } from "lucide-react"
+import { Github, Linkedin, Mail, ArrowDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { SoapBubble, SoapBubbleHandle } from "@/components/ui/soap-bubble"
-import { useRef } from "react"
+import { getProfile } from "@/services/portfolioService"
+import type { Profile } from "@/types/portfolio"
+
+const fallbackProfile: Profile = {
+  name: "Vishal Kumar",
+  title: "Full Stack Engineer",
+  description:
+    "Building scalable, distributed cloud-native systems and AI-powered applications.",
+  resumeUrl: "",
+}
+
+const BOOT_LINES = [
+  "resolving identity.service ...",
+  "loading experience.log [2 entries]",
+  "loading project.registry [3 services]",
+  "linking skills.index",
+  "mounting achievements.stream",
+  "system online.",
+]
 
 export function Hero() {
-  const bubbleRef = useRef<SoapBubbleHandle>(null)
+  const [profile, setProfile] = useState<Profile>(fallbackProfile)
+  const [visibleLines, setVisibleLines] = useState(0)
 
-  const handleClick = () => {
-    bubbleRef.current?.spawnBubbles()
-  }
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const data = await getProfile()
+        if (data) setProfile(data)
+      } catch (error) {
+        console.error("Failed to fetch profile:", error)
+      }
+    }
+    fetchData()
+  }, [])
+
+  useEffect(() => {
+    if (visibleLines >= BOOT_LINES.length) return
+    const timeout = setTimeout(() => setVisibleLines((v) => v + 1), 260)
+    return () => clearTimeout(timeout)
+  }, [visibleLines])
 
   return (
-    <section 
-      id="home" 
-      className="relative min-h-screen flex items-center justify-center overflow-hidden cursor-pointer"
-      onClick={handleClick}
+    <section
+      id="home"
+      className="relative flex min-h-screen items-center overflow-hidden pt-14"
     >
-      {/* Static gradient background */}
-      <div className="absolute inset-0 bg-gradient-to-l from-purple-950/30 via-purple-950/10 to-black"></div>
+      <div className="container relative z-10 mx-auto px-4 md:px-8 lg:px-16">
+        <div className="grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+          {/* Left: identity */}
+          <div>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="mb-5 flex items-center gap-2.5 font-mono text-xs text-ink-muted"
+            >
+              <span className="status-dot text-signal-teal" />
+              <span>system status: online</span>
+            </motion.div>
 
-      {/* Three.js Soap Bubble Background - positioned on the right */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <SoapBubble ref={bubbleRef} />
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="text-5xl font-semibold tracking-tight text-ink md:text-6xl lg:text-7xl"
+            >
+              {profile.name}
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.22 }}
+              className="mt-4 font-mono text-lg text-signal-teal md:text-xl"
+            >
+              {profile.title}
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.32 }}
+              className="mt-5 max-w-lg text-base text-ink-muted md:text-lg"
+            >
+              {profile.description}
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.42 }}
+              className="mt-9 flex flex-wrap items-center gap-4"
+            >
+              <Button
+                size="lg"
+                onClick={() =>
+                  document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                <Mail className="mr-2 h-4 w-4" />
+                get in touch
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() =>
+                  document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                view services →
+              </Button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.6 }}
+              className="mt-10 flex gap-5 text-ink-faint"
+            >
+              <a
+                href="https://www.linkedin.com/in/mnq-/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-signal-teal"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="h-5 w-5" />
+              </a>
+              <a
+                href="https://github.com/nightmare99"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-signal-teal"
+                aria-label="GitHub"
+              >
+                <Github className="h-5 w-5" />
+              </a>
+              <a
+                href="mailto:vishal.s.kumar99@gmail.com"
+                className="transition-colors hover:text-signal-teal"
+                aria-label="Email"
+              >
+                <Mail className="h-5 w-5" />
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Right: boot console */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.3 }}
+            className="panel scan-line hidden font-mono text-xs sm:block"
+          >
+            <div className="flex items-center gap-2 border-b border-void-line px-4 py-2.5 text-ink-faint">
+              <span className="flex gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-signal-rose/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-signal-amber/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-signal-teal/70" />
+              </span>
+              <span className="ml-2">boot.sh</span>
+            </div>
+            <div className="space-y-2 px-4 py-5">
+              {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
+                <div key={i} className="flex gap-2 text-ink-muted">
+                  <span className="text-signal-teal">$</span>
+                  <span className={i === BOOT_LINES.length - 1 ? "text-signal-teal" : ""}>
+                    {line}
+                  </span>
+                </div>
+              ))}
+              {visibleLines < BOOT_LINES.length && (
+                <div className="flex gap-2">
+                  <span className="text-signal-teal">$</span>
+                  <span className="caret" />
+                </div>
+              )}
+            </div>
+          </motion.div>
+        </div>
       </div>
 
-      <div className="relative z-10 container mx-auto px-4 md:px-8 lg:px-16 pointer-events-none">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="max-w-3xl"
-        >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-6"
-          >
-            <Code2 className="w-20 h-20 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent animate-float" />
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="text-5xl md:text-7xl font-signature font-normal mb-4 bg-gradient-to-r from-blue-400 via-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent animate-gradient-flow"
-            style={{ 
-              filter: 'drop-shadow(0 0 20px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 40px rgba(0, 0, 0, 0.6))',
-              WebkitTextStroke: '0.5px rgba(0, 0, 0, 0.3)'
-            }}
-          >
-            Vishal Kumar
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="text-xl md:text-2xl text-gray-300 mb-4"
-            style={{ textShadow: '0 2px 10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 0, 0, 0.6)' }}
-          >
-            Full Stack Engineer | AI-Powered Web Apps
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-            className="text-lg text-gray-400 mb-8 max-w-2xl"
-            style={{ textShadow: '0 2px 10px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 0, 0, 0.6)' }}
-          >
-            Building scalable, distributed cloud-native systems and AI-powered applications
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.9 }}
-            className="flex flex-wrap gap-4 mb-12 pointer-events-auto"
-          >
-            <Button
-              size="lg"
-              className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 text-white border-0"
-              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-            >
-              <Mail className="mr-2 h-5 w-5" />
-              Get In Touch
-            </Button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.1 }}
-            className="flex gap-6 text-gray-400 pointer-events-auto"
-          >
-            <a
-              href="https://www.linkedin.com/in/mnq-/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-pink-600 transition-colors"
-            >
-              <Linkedin className="h-6 w-6" />
-            </a>
-            <a
-              href="https://github.com/nightmare99"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-pink-600 transition-colors"
-            >
-              <Github className="h-6 w-6" />
-            </a>
-            <a
-              href="mailto:vishal.s.kumar99@gmail.com"
-              className="hover:text-pink-600 transition-colors"
-            >
-              <Mail className="h-6 w-6" />
-            </a>
-          </motion.div>
-        </motion.div>
-      </div>
-
-      <motion.div
+      <motion.button
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-10"
+        transition={{ duration: 1, delay: 1.2 }}
+        onClick={() =>
+          document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" })
+        }
+        className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 font-mono text-[0.65rem] text-ink-faint"
+        aria-label="Scroll to next section"
       >
-        <div className="w-6 h-10 border-2 border-pink-600 rounded-full flex items-start justify-center p-2">
-          <motion.div
-            animate={{ y: [0, 12, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-1.5 h-1.5 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 rounded-full"
-          />
-        </div>
-      </motion.div>
+        <span>scroll</span>
+        <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
+          <ArrowDown className="h-4 w-4" />
+        </motion.span>
+      </motion.button>
     </section>
   )
 }

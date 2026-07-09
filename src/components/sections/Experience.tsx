@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Briefcase, Calendar, MapPin } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Wave } from "@/components/ui/wave"
+import { MapPin } from "lucide-react"
+import { PanelHeader } from "@/components/ui/panel-header"
+import { SectionHeading } from "@/components/ui/section-heading"
 import { getExperiences } from "@/services/portfolioService"
+import { parsePeriod, formatDuration } from "@/lib/period"
 import type { Experience as ExperienceType } from "@/types/portfolio"
 
 // Fallback data in case Firestore is unavailable
@@ -37,20 +38,7 @@ const fallbackExperiences: ExperienceType[] = [
   },
 ]
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-    },
-  },
-}
-
-const item = {
-  hidden: { opacity: 0, x: -50 },
-  show: { opacity: 1, x: 0 },
-}
+const BAR_COLORS = ["bg-signal-teal", "bg-signal-blue", "bg-signal-violet", "bg-signal-amber"]
 
 export function Experience() {
   const [experiences, setExperiences] = useState<ExperienceType[]>(fallbackExperiences)
@@ -60,11 +48,9 @@ export function Experience() {
     async function fetchData() {
       try {
         const data = await getExperiences()
-        if (data && data.length > 0) {
-          setExperiences(data)
-        }
+        if (data && data.length > 0) setExperiences(data)
       } catch (error) {
-        console.error('Failed to fetch experiences:', error)
+        console.error("Failed to fetch experiences:", error)
       } finally {
         setLoading(false)
       }
@@ -72,82 +58,83 @@ export function Experience() {
     fetchData()
   }, [])
 
-  return (
-    <section id="experience" className="relative pt-0 pb-0 overflow-x-clip" style={{ isolation: 'isolate' }}>
-      {/* Static gradient background matching Hero */}
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-l from-purple-950/30 via-purple-950/10 to-black"></div>
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-zinc-900/50 to-zinc-950"></div>
-      </div>
-      
-      <div className="container mx-auto px-4 relative z-10 pt-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-white">Work Experience</h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mx-auto rounded-full" />
-        </motion.div>
+  // Compute relative durations for the waterfall bars (longest tenure = full width).
+  const parsed = experiences.map((exp) => parsePeriod(exp.period))
+  const maxMonths = Math.max(...parsed.map((p) => p.months), 1)
 
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="max-w-4xl mx-auto space-y-8"
-        >
-          {loading ? (
-            <div className="text-center text-gray-400">Loading experiences...</div>
-          ) : (
-            experiences.map((exp, index) => (
-              <motion.div key={index} variants={item}>
-                <Card className="bg-zinc-900/50 border-zinc-800 backdrop-blur-sm hover:bg-zinc-900/70 transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/10">
-                  <CardHeader>
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                      <div>
-                        <CardTitle className="text-2xl text-white flex items-center gap-3">
-                          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                            <Briefcase className="h-4 w-4 text-white" />
-                          </div>
-                          {exp.title}
-                        </CardTitle>
-                        <CardDescription className="text-lg bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent font-semibold mt-2">
-                          {exp.company}
-                        </CardDescription>
-                      </div>
-                      <div className="flex flex-col gap-2 text-sm text-gray-400">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4" />
-                          {exp.period}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-4 w-4" />
-                          {exp.location}
-                        </div>
-                      </div>
+  return (
+    <section id="experience" className="relative py-28">
+      <div className="container mx-auto px-4 md:px-8 lg:px-16">
+        <SectionHeading
+          index="01"
+          route="/experience"
+          title="Runtime history"
+          description="A trace of roles executed in production, longest-running span first."
+        />
+
+        <div className="panel mx-auto max-w-4xl">
+          <PanelHeader path="GET /experience" status={loading ? "202 fetching" : "200 OK"} />
+
+          <div className="divide-y divide-void-line">
+            {experiences.map((exp, index) => {
+              const { months, isPresent } = parsed[index]
+              const widthPct = Math.max(8, (months / maxMonths) * 100)
+              const barColor = BAR_COLORS[index % BAR_COLORS.length]
+
+              return (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.5, delay: index * 0.08 }}
+                  className="p-6 md:p-8"
+                >
+                  <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold text-ink">{exp.title}</h3>
+                      <p className="font-mono text-sm text-signal-teal">{exp.company}</p>
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <ul className="space-y-3">
-                      {exp.achievements.map((achievement, i) => (
-                        <li key={i} className="flex gap-3 text-gray-300">
-                          <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mt-1.5">▹</span>
-                          <span>{achievement}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))
-          )}
-        </motion.div>
+                    <div className="flex items-center gap-3 font-mono text-xs text-ink-faint">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="h-3 w-3" />
+                        {exp.location}
+                      </span>
+                      <span>{exp.period}</span>
+                    </div>
+                  </div>
+
+                  {/* Waterfall duration bar */}
+                  <div className="mb-5 flex items-center gap-3">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-void-line">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${widthPct}%` }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.9, delay: index * 0.08 + 0.15, ease: "easeOut" }}
+                        className={`h-full rounded-full ${barColor} ${isPresent ? "animate-pulse" : ""}`}
+                      />
+                    </div>
+                    <span className="whitespace-nowrap font-mono text-xs text-ink-faint">
+                      {formatDuration(months)}
+                      {isPresent && <span className="ml-1 text-signal-teal">● live</span>}
+                    </span>
+                  </div>
+
+                  <ul className="space-y-2.5">
+                    {exp.achievements.map((achievement, i) => (
+                      <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-muted">
+                        <span className="mt-1 font-mono text-signal-teal/70">›</span>
+                        <span>{achievement}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
       </div>
-      
-      <Wave fill="rgb(0, 0, 0)" className="absolute -bottom-1 left-0 w-full z-20" flip />
     </section>
   )
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Card, CardContent } from "@/components/ui/card"
+import { PanelHeader } from "@/components/ui/panel-header"
+import { SectionHeading } from "@/components/ui/section-heading"
 import { getAchievements } from "@/services/portfolioService"
 import { getIcon } from "@/lib/iconMap"
 import type { Achievement as AchievementType } from "@/types/portfolio"
@@ -44,21 +45,6 @@ const fallbackAchievements: AchievementType[] = [
   },
 ]
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-}
-
-const item = {
-  hidden: { opacity: 0, y: 30 },
-  show: { opacity: 1, y: 0 },
-}
-
 export function Achievements() {
   const [achievements, setAchievements] = useState<AchievementType[]>(fallbackAchievements)
   const [loading, setLoading] = useState(true)
@@ -67,11 +53,9 @@ export function Achievements() {
     async function fetchData() {
       try {
         const data = await getAchievements()
-        if (data && data.length > 0) {
-          setAchievements(data)
-        }
+        if (data && data.length > 0) setAchievements(data)
       } catch (error) {
-        console.error('Failed to fetch achievements:', error)
+        console.error("Failed to fetch achievements:", error)
       } finally {
         setLoading(false)
       }
@@ -80,58 +64,51 @@ export function Achievements() {
   }, [])
 
   return (
-    <section id="achievements" className="relative pt-20 pb-0 bg-gradient-to-b from-black via-zinc-950 to-zinc-900 overflow-x-hidden" style={{ isolation: 'isolate' }}>
-      
-      <div className="container mx-auto px-4 relative z-10 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-white">Achievements</h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mx-auto rounded-full" />
-        </motion.div>
+    <section id="achievements" className="relative py-28">
+      <div className="container mx-auto px-4 md:px-8 lg:px-16">
+        <SectionHeading
+          index="05"
+          route="/events"
+          title="Event stream"
+          description="Notable events emitted onto the timeline, most recent first."
+          accent="text-signal-rose"
+        />
 
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto"
-        >
-          {loading ? (
-            <div className="col-span-full text-center text-gray-400">Loading achievements...</div>
-          ) : (
-            achievements.map((achievement, index) => {
+        <div className="panel mx-auto max-w-4xl">
+          <PanelHeader path="GET /events?tail=4" status={loading ? "202 fetching" : "200 OK"} />
+          <div className="divide-y divide-void-line">
+            {achievements.map((achievement, index) => {
               const Icon = getIcon(achievement.icon)
               return (
-                <motion.div key={index} variants={item}>
-                  <Card className="bg-zinc-900/50 border-zinc-800 backdrop-blur-sm h-full hover:bg-zinc-900/70 transition-all duration-300 hover:shadow-xl hover:scale-105 group">
-                    <CardContent className="p-6">
-                      <div className="flex items-start gap-4">
-                        <div className={`w-16 h-16 bg-gradient-to-br ${achievement.color} rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg group-hover:scale-110 transition-transform`}>
-                          <Icon className="h-8 w-8 text-white" />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="text-xl font-bold text-white mb-2">{achievement.title}</h3>
-                          <p className="text-gray-300 text-sm mb-3">{achievement.description}</p>
-                          <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold text-gray-400">{achievement.organization}</p>
-                            <p className="text-xs text-gray-500 bg-zinc-950/50 px-3 py-1 rounded-full">
-                              {achievement.date}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.4, delay: index * 0.07 }}
+                  className="flex items-center gap-4 p-5 font-mono text-sm"
+                >
+                  <span className="hidden text-xs text-ink-faint sm:inline">{achievement.date}</span>
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-sm border border-signal-rose/30 bg-signal-rose/10 text-signal-rose">
+                    <Icon className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-ink">
+                      <span className="text-signal-rose">event.emit</span>(
+                      <span className="text-ink">"{achievement.title}"</span>)
+                    </p>
+                    <p className="truncate text-xs text-ink-muted">
+                      {achievement.description} — {achievement.organization}
+                    </p>
+                  </div>
+                  <span className="ml-auto flex-shrink-0 text-xs text-signal-teal sm:hidden">
+                    {achievement.date}
+                  </span>
                 </motion.div>
               )
-            })
-          )}
-        </motion.div>
+            })}
+          </div>
+        </div>
       </div>
     </section>
   )

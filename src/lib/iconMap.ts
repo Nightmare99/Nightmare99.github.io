@@ -17,6 +17,18 @@ import {
   Briefcase,
   Calendar,
   GraduationCap,
+  Cpu,
+  Server,
+  Network,
+  Boxes,
+  ShieldCheck,
+  Terminal,
+  Radio,
+  Workflow,
+  Activity,
+  GitBranch,
+  Waypoints,
+  Sparkles,
   LucideIcon
 } from 'lucide-react';
 
@@ -39,7 +51,19 @@ const iconMap: Record<string, LucideIcon> = {
   Linkedin,
   Briefcase,
   Calendar,
-  GraduationCap
+  GraduationCap,
+  Cpu,
+  Server,
+  Network,
+  Boxes,
+  ShieldCheck,
+  Terminal,
+  Radio,
+  Workflow,
+  Activity,
+  GitBranch,
+  Waypoints,
+  Sparkles,
 };
 
 /**

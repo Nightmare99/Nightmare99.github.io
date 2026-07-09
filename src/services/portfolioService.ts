@@ -12,13 +12,28 @@ import type {
 
 const COLLECTION_PATH = 'portfolio/data';
 
+// Firestore calls made with an unreachable/misconfigured project can hang
+// indefinitely rather than rejecting. Every fetch below is raced against this
+// timeout so the UI always falls back to bundled sample data instead of
+// showing a "fetching" state forever.
+const FETCH_TIMEOUT_MS = 6000;
+
+function withTimeout<T>(promise: Promise<T>, ms = FETCH_TIMEOUT_MS): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error('Firestore request timed out')), ms)
+    ),
+  ]);
+}
+
 /**
  * Fetch profile data
  */
 export async function getProfile(): Promise<Profile | null> {
   try {
     const docRef = doc(db, 'portfolio', 'profile');
-    const docSnap = await getDoc(docRef);
+    const docSnap = await withTimeout(getDoc(docRef));
     
     if (docSnap.exists()) {
       return docSnap.data() as Profile;
@@ -39,7 +54,7 @@ export async function getExperiences(): Promise<Experience[]> {
       collection(db, `${COLLECTION_PATH}/experiences`),
       orderBy('order', 'asc')
     );
-    const querySnapshot = await getDocs(q);
+    const querySnapshot = await withTimeout(getDocs(q));
     
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
@@ -60,7 +75,7 @@ export async function getProjects(): Promise<Project[]> {
       collection(db, `${COLLECTION_PATH}/projects`),
       orderBy('order', 'asc')
     );
-    const querySnapshot = await getDocs(q);
+    const querySnapshot = await withTimeout(getDocs(q));
     
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
@@ -81,7 +96,7 @@ export async function getSkills(): Promise<SkillCategory[]> {
       collection(db, `${COLLECTION_PATH}/skills`),
       orderBy('order', 'asc')
     );
-    const querySnapshot = await getDocs(q);
+    const querySnapshot = await withTimeout(getDocs(q));
     
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
@@ -102,7 +117,7 @@ export async function getEducation(): Promise<Education[]> {
       collection(db, `${COLLECTION_PATH}/education`),
       orderBy('order', 'asc')
     );
-    const querySnapshot = await getDocs(q);
+    const querySnapshot = await withTimeout(getDocs(q));
     
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
@@ -123,7 +138,7 @@ export async function getAchievements(): Promise<Achievement[]> {
       collection(db, `${COLLECTION_PATH}/achievements`),
       orderBy('order', 'asc')
     );
-    const querySnapshot = await getDocs(q);
+    const querySnapshot = await withTimeout(getDocs(q));
     
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
@@ -141,7 +156,7 @@ export async function getAchievements(): Promise<Achievement[]> {
 export async function getContact(): Promise<Contact | null> {
   try {
     const docRef = doc(db, 'portfolio', 'contact');
-    const docSnap = await getDoc(docRef);
+    const docSnap = await withTimeout(getDoc(docRef));
     
     if (docSnap.exists()) {
       return docSnap.data() as Contact;

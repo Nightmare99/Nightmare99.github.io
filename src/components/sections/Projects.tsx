@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { SectionHeading } from "@/components/ui/section-heading"
 import { Badge } from "@/components/ui/badge"
 import { getProjects } from "@/services/portfolioService"
 import { getIcon } from "@/lib/iconMap"
@@ -41,21 +41,6 @@ const fallbackProjects: ProjectType[] = [
   },
 ]
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-    },
-  },
-}
-
-const item = {
-  hidden: { opacity: 0, y: 50 },
-  show: { opacity: 1, y: 0 },
-}
-
 export function Projects() {
   const [projects, setProjects] = useState<ProjectType[]>(fallbackProjects)
   const [loading, setLoading] = useState(true)
@@ -64,11 +49,9 @@ export function Projects() {
     async function fetchData() {
       try {
         const data = await getProjects()
-        if (data && data.length > 0) {
-          setProjects(data)
-        }
+        if (data && data.length > 0) setProjects(data)
       } catch (error) {
-        console.error('Failed to fetch projects:', error)
+        console.error("Failed to fetch projects:", error)
       } finally {
         setLoading(false)
       }
@@ -77,68 +60,61 @@ export function Projects() {
   }, [])
 
   return (
-    <section id="projects" className="relative py-20 bg-black overflow-x-hidden">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-white">Featured Projects</h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mx-auto rounded-full" />
-        </motion.div>
+    <section id="projects" className="relative py-28">
+      <div className="container mx-auto px-4 md:px-8 lg:px-16">
+        <SectionHeading
+          index="02"
+          route="/services"
+          title="Service catalog"
+          description={`${projects.length} services currently deployed to production.${loading ? "" : ""}`}
+          accent="text-signal-amber"
+        />
 
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto"
-        >
-          {loading ? (
-            <div className="col-span-full text-center text-gray-400">Loading projects...</div>
-          ) : (
-            projects.map((project, index) => {
-              const Icon = getIcon(project.icon)
-              return (
-                <motion.div key={index} variants={item}>
-                  <Card className="bg-gradient-to-br from-zinc-950 to-zinc-900 border-zinc-800 h-full hover:border-pink-600 transition-all duration-300 hover:shadow-xl hover:shadow-pink-600/20 group">
-                    <CardHeader>
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-lg flex items-center justify-center mb-4 transition-colors">
-                        <Icon className="h-6 w-6 text-white" />
-                      </div>
-                      <CardTitle className="text-xl text-white">{project.title}</CardTitle>
-                      <CardDescription className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent font-semibold">
-                        {project.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div className="flex flex-wrap gap-2">
-                          {project.tech.map((tech, i) => (
-                            <Badge key={i} variant="secondary" className="bg-zinc-900 text-gray-300">
-                              {tech}
-                            </Badge>
-                          ))}
-                        </div>
-                        <ul className="space-y-2">
-                          {project.highlights.map((highlight, i) => (
-                            <li key={i} className="flex gap-2 text-sm text-gray-300">
-                              <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mt-0.5">•</span>
-                              <span>{highlight}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )
-            })
-          )}
-        </motion.div>
+        <div className="grid max-w-6xl grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {projects.map((project, index) => {
+            const Icon = getIcon(project.icon)
+            return (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
+                className="panel panel-hover group flex h-full flex-col p-6"
+              >
+                <div className="mb-4 flex items-start justify-between">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-void-line bg-void-raised text-signal-amber">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <span className="flex items-center gap-1.5 font-mono text-[0.65rem] text-signal-teal">
+                    <span className="status-dot" />
+                    healthy
+                  </span>
+                </div>
+
+                <h3 className="text-base font-semibold text-ink">{project.title}</h3>
+                <p className="mt-1 font-mono text-xs text-ink-faint">{project.description}</p>
+
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {project.tech.map((tech, i) => (
+                    <Badge key={i} variant="secondary">
+                      {tech}
+                    </Badge>
+                  ))}
+                </div>
+
+                <ul className="mt-5 flex-1 space-y-2 border-t border-void-line pt-4">
+                  {project.highlights.map((highlight, i) => (
+                    <li key={i} className="flex gap-2 text-sm leading-relaxed text-ink-muted">
+                      <span className="mt-1 font-mono text-signal-amber/70">▸</span>
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            )
+          })}
+        </div>
       </div>
     </section>
   )

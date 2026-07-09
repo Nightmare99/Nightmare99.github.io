@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { GraduationCap, Calendar } from "lucide-react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Wave3 } from "@/components/ui/wave"
+import { GraduationCap, CheckCircle2 } from "lucide-react"
+import { SectionHeading } from "@/components/ui/section-heading"
 import { getEducation } from "@/services/portfolioService"
 import type { Education as EducationType } from "@/types/portfolio"
 
@@ -25,21 +24,6 @@ const fallbackEducation: EducationType[] = [
   },
 ]
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2,
-    },
-  },
-}
-
-const item = {
-  hidden: { opacity: 0, x: 50 },
-  show: { opacity: 1, x: 0 },
-}
-
 export function Education() {
   const [education, setEducation] = useState<EducationType[]>(fallbackEducation)
   const [loading, setLoading] = useState(true)
@@ -48,11 +32,9 @@ export function Education() {
     async function fetchData() {
       try {
         const data = await getEducation()
-        if (data && data.length > 0) {
-          setEducation(data)
-        }
+        if (data && data.length > 0) setEducation(data)
       } catch (error) {
-        console.error('Failed to fetch education:', error)
+        console.error("Failed to fetch education:", error)
       } finally {
         setLoading(false)
       }
@@ -61,69 +43,49 @@ export function Education() {
   }, [])
 
   return (
-    <section id="education" className="relative pt-0 pb-0 bg-zinc-950 overflow-x-clip" style={{ isolation: 'isolate' }}>
-      <Wave3 fill="rgb(0, 0, 0)" className="absolute -top-1 left-0 w-full z-20" flip />
-      
-      <div className="container mx-auto px-4 relative z-10 pt-20 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-white">Education</h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mx-auto rounded-full" />
-        </motion.div>
+    <section id="education" className="relative py-28">
+      <div className="container mx-auto px-4 md:px-8 lg:px-16">
+        <SectionHeading
+          index="04"
+          route="/build-log"
+          title="Build log"
+          description={loading ? "fetching build history..." : "Every build in this pipeline passed."}
+          accent="text-signal-teal"
+        />
 
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="max-w-4xl mx-auto space-y-6"
-        >
-          {loading ? (
-            <div className="text-center text-gray-400">Loading education...</div>
-          ) : (
-            education.map((edu, index) => (
-              <motion.div key={index} variants={item}>
-                <Card className="bg-gradient-to-br from-zinc-950 to-zinc-900 border-zinc-800 hover:border-pink-600 transition-all duration-300 hover:shadow-xl hover:shadow-pink-600/20">
-                  <CardHeader>
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                      <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <GraduationCap className="h-6 w-6 text-white" />
-                        </div>
-                        <div>
-                          <CardTitle className="text-2xl text-white">{edu.degree}</CardTitle>
-                          <CardDescription className="text-lg bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent font-semibold mt-1">
-                            {edu.field}
-                          </CardDescription>
-                        </div>
-                      </div>
-                      <div className="bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-pink-600/10 px-4 py-2 rounded-lg border border-pink-600/30">
-                        <p className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent font-bold text-lg">CGPA: {edu.cgpa}</p>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-col gap-2 text-gray-300">
-                      <p className="font-semibold">{edu.institution}</p>
-                      <div className="flex items-center gap-2 text-sm text-gray-400">
-                        <Calendar className="h-4 w-4" />
-                        {edu.period}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))
-          )}
-        </motion.div>
+        <div className="mx-auto max-w-3xl space-y-4">
+          {education.map((edu, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className="panel panel-hover flex items-start gap-4 p-5"
+            >
+              <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-sm border border-signal-teal/30 bg-signal-teal/10 text-signal-teal">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="flex items-center gap-2 font-semibold text-ink">
+                    <GraduationCap className="h-4 w-4 text-ink-faint" />
+                    {edu.degree}
+                  </h3>
+                  <span className="font-mono text-xs text-signal-teal">build passed</span>
+                </div>
+                <p className="mt-1 text-sm text-ink-muted">{edu.field}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-faint">
+                  <span>{edu.institution}</span>
+                  <span>{edu.period}</span>
+                  <span className="text-signal-teal">score: {edu.cgpa}</span>
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
-      
-      <Wave3 fill="rgb(0, 0, 0)" className="absolute -bottom-1 left-0 w-full z-20" />
     </section>
   )
 }

@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Wave } from "@/components/ui/wave"
+import { PanelHeader } from "@/components/ui/panel-header"
+import { SectionHeading } from "@/components/ui/section-heading"
 import { getSkills } from "@/services/portfolioService"
 import { getIcon } from "@/lib/iconMap"
 import type { SkillCategory as SkillCategoryType } from "@/types/portfolio"
@@ -53,21 +52,6 @@ const fallbackSkillCategories: SkillCategoryType[] = [
   },
 ]
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-}
-
-const item = {
-  hidden: { opacity: 0, scale: 0.8 },
-  show: { opacity: 1, scale: 1 },
-}
-
 export function Skills() {
   const [skillCategories, setSkillCategories] = useState<SkillCategoryType[]>(fallbackSkillCategories)
   const [loading, setLoading] = useState(true)
@@ -76,11 +60,9 @@ export function Skills() {
     async function fetchData() {
       try {
         const data = await getSkills()
-        if (data && data.length > 0) {
-          setSkillCategories(data)
-        }
+        if (data && data.length > 0) setSkillCategories(data)
       } catch (error) {
-        console.error('Failed to fetch skills:', error)
+        console.error("Failed to fetch skills:", error)
       } finally {
         setLoading(false)
       }
@@ -88,64 +70,55 @@ export function Skills() {
     fetchData()
   }, [])
 
-  return (
-    <section id="skills" className="relative pt-0 pb-0 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black overflow-x-hidden" style={{ isolation: 'isolate' }}>
-      <Wave fill="#000000" className="absolute -top-1 left-0 w-full z-20" />
-      
-      <div className="container mx-auto px-4 relative z-10 pt-20 pb-20">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-white">Skills & Technologies</h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mx-auto rounded-full" />
-        </motion.div>
+  const totalPackages = skillCategories.reduce((acc, c) => acc + c.skills.length, 0)
 
-        <motion.div
-          variants={container}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto"
-        >
-          {loading ? (
-            <div className="col-span-full text-center text-gray-400">Loading skills...</div>
-          ) : (
-            skillCategories.map((category, index) => {
+  return (
+    <section id="skills" className="relative py-28">
+      <div className="container mx-auto px-4 md:px-8 lg:px-16">
+        <SectionHeading
+          index="03"
+          route="/registry"
+          title="Package registry"
+          description={`${totalPackages} dependencies resolved across ${skillCategories.length} namespaces.`}
+          accent="text-signal-violet"
+        />
+
+        <div className="panel mx-auto max-w-5xl">
+          <PanelHeader path="GET /registry" status={loading ? "202 fetching" : "200 OK"} />
+
+          <div className="grid grid-cols-1 divide-y divide-void-line md:grid-cols-2 md:divide-x md:divide-y-0">
+            {skillCategories.map((category, index) => {
               const Icon = getIcon(category.icon)
               return (
-                <motion.div key={index} variants={item}>
-                  <Card className="bg-zinc-900/50 border-zinc-800 backdrop-blur-sm h-full hover:bg-zinc-900/70 transition-all duration-300 hover:shadow-xl hover:shadow-pink-600/10">
-                    <CardHeader>
-                      <CardTitle className="text-xl text-white flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
-                          <Icon className="h-5 w-5 text-white" />
-                        </div>
-                        {category.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex flex-wrap gap-2">
-                        {category.skills.map((skill, i) => (
-                          <Badge
-                            key={i}
-                            variant="outline"
-                            className="bg-zinc-950/50 border-pink-600/30 text-gray-300 hover:bg-pink-600/10 hover:border-pink-600 transition-colors"
-                          >
-                            {skill}
-                          </Badge>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.5, delay: index * 0.06 }}
+                  className="p-6"
+                >
+                  <div className="mb-4 flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 text-signal-violet" />
+                    <h3 className="font-mono text-sm font-semibold text-ink">
+                      {category.title}
+                    </h3>
+                    <span className="ml-auto font-mono text-[0.65rem] text-ink-faint">
+                      {String(category.skills.length).padStart(2, "0")} pkgs
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5 font-mono text-[0.8rem]">
+                    {category.skills.map((skill, i) => (
+                      <span key={i} className="text-ink-muted">
+                        <span className="text-ink-faint">├</span> {skill}
+                      </span>
+                    ))}
+                  </div>
                 </motion.div>
               )
-            })
-          )}
-        </motion.div>
+            })}
+          </div>
+        </div>
       </div>
     </section>
   )
