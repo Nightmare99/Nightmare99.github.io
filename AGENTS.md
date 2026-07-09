@@ -70,32 +70,7 @@ All section components follow this structure:
 
 ## Data Locations
 
-### Inline Data (within components)
-All data is currently **hardcoded within the section components** as constant arrays:
-
-- **Experience Data**: `src/components/sections/Experience.tsx` (lines 6-52)
-  - Array: `experiences[]`
-  - Fields: `title`, `company`, `period`, `location`, `achievements[]`
-
-- **Projects Data**: `src/components/sections/Projects.tsx` (lines 15-60)
-  - Array: `projects[]`
-  - Fields: `title`, `description`, `icon`, `tech[]`, `highlights[]`
-
-- **Skills Data**: `src/components/sections/Skills.tsx` (lines 13-75)
-  - Array: `skillCategories[]`
-  - Fields: `title`, `icon`, `skills[]`
-
-- **Education Data**: `src/components/sections/Education.tsx` (lines 6-21)
-  - Array: `education[]`
-  - Fields: `degree`, `field`, `institution`, `period`, `cgpa`
-
-- **Achievements Data**: `src/components/sections/Achievements.tsx` (lines 5-38)
-  - Array: `achievements[]`
-  - Fields: `title`, `description`, `organization`, `date`, `icon`, `color`
-
-- **Contact Info**: `src/components/sections/Contact.tsx` (lines 7-29)
-  - Array: `contactInfo[]`
-  - Fields: `icon`, `label`, `value`, `href`
+All data comes from a firebase store.
 
 ### Configuration Files
 
