@@ -1,43 +1,40 @@
 # Development Guidelines - Vishal Kumar Portfolio
 
 ## Project Overview
-This is a modern, animated portfolio website built with React, TypeScript, Vite, and TailwindCSS. The site features a gradient color scheme (blue → purple → pink) with smooth animations and a responsive design.
+This is a modern portfolio website built with React, TypeScript, Vite, TailwindCSS, and Three.js.
+The current design is a dark, terminal-inspired **system map** with a persistent `@react-three/fiber` background,
+Lenis-driven scroll syncing, and section-based content panels.
 
 ## Technology Stack
 - **Framework**: React 18 with TypeScript
 - **Build Tool**: Vite
 - **Styling**: TailwindCSS
-- **Animations**: Framer Motion
-- **Icons**: Lucide React
+- **3D / Scene Rendering**: Three.js, `@react-three/fiber`, `@react-three/drei`
+- **Postprocessing**: `@react-three/postprocessing`
+- **Scrolling**: Lenis
+- **State**: Zustand
+- **Data**: Firebase / Firestore
 - **UI Components**: Custom components with shadcn/ui patterns
 
 ## Project Structure
 
-```
+```text
 vishalkumar.com/
 ├── src/
 │   ├── components/
-│   │   ├── sections/          # Main page sections
-│   │   │   ├── Hero.tsx       # Landing section with wavy background
-│   │   │   ├── Experience.tsx # Work experience cards
-│   │   │   ├── Projects.tsx   # Project showcase grid
-│   │   │   ├── Skills.tsx     # Skills categorized by domain
-│   │   │   ├── Education.tsx  # Educational background
-│   │   │   ├── Achievements.tsx # Awards and recognitions
-│   │   │   └── Contact.tsx    # Contact information
+│   │   ├── scene/             # Three.js background, camera, particles, overlays
+│   │   ├── sections/          # Main content sections
 │   │   ├── ui/                # Reusable UI components
-│   │   │   ├── card.tsx       # Card component variations
-│   │   │   ├── badge.tsx      # Badge component
-│   │   │   ├── button.tsx     # Button component
-│   │   │   ├── wavy-background.tsx # Animated SVG wave background
-│   │   │   └── wave.tsx       # Wave SVG separator components
-│   │   └── Navbar.tsx         # Navigation bar
-│   ├── lib/
-│   │   └── utils.ts           # Utility functions (cn helper)
+│   │   ├── Navbar.tsx         # Navigation bar
+│   │   └── ScrollProvider.tsx # Lenis scroll bridge
+│   ├── hooks/                 # Shared hooks
+│   ├── lib/                   # Shared utilities and Firebase config
+│   ├── services/              # Firestore access layer
+│   ├── types/                 # Shared TypeScript types
 │   ├── App.tsx                # Main app component
 │   ├── main.tsx               # Entry point
-│   └── index.css              # Global styles and custom animations
-├── public/                    # Static assets
+│   └── index.css              # Global styles and system-map theme
+├── public/                    # Static assets, robots.txt, sitemap.xml
 ├── package.json               # Dependencies and scripts
 ├── tailwind.config.js         # TailwindCSS configuration
 ├── tsconfig.json              # TypeScript configuration
@@ -47,84 +44,69 @@ vishalkumar.com/
 ## Component Hierarchy
 
 ### Main App Flow
-```
+```text
 App.tsx
+├── ScrollProvider
+├── SystemMapCanvas (persistent 3D background)
+├── SceneOverlay
 ├── Navbar (sticky navigation)
 └── Main Content
-    ├── Hero (full-screen landing)
-    ├── Experience (work history)
-    ├── Projects (portfolio items)
-    ├── Skills (technical skills)
-    ├── Education (academic background)
-    ├── Achievements (awards)
-    └── Contact (contact details)
+    ├── Hero
+    ├── Experience
+    ├── Projects
+    ├── Skills
+    ├── Education
+    ├── Achievements
+    └── Contact
 ```
 
 ### Section Components Pattern
-All section components follow this structure:
-1. **Container**: `<section>` with unique `id` for navigation
-2. **Wave Separator**: Optional `Wave` component for visual separation
-3. **Motion Wrapper**: Framer Motion animations for scroll-triggered effects
-4. **Title & Underline**: Consistent heading with gradient underline
-5. **Content Grid/List**: Cards or items with data mapping
+All section components should follow this structure:
+1. **Container**: `<section>` with a unique `id` for navigation
+2. **Panel Surface**: Use the system-map panel styling, not the old gradient-card theme
+3. **Motion Wrapper**: Framer Motion scroll-triggered effects where appropriate
+4. **Title Block**: Clear heading, eyebrow label, and concise supporting copy
+5. **Content Grid/List**: Cards, timelines, or mapped data blocks
 
 ## Data Locations
 
-All data comes from a firebase store.
+Primary data is loaded from Firestore through `src/services/portfolioService.ts`.
+If a section still uses local fallback data, keep the structure aligned with the service layer.
 
 ### Configuration Files
-
 - **Tailwind Config**: `tailwind.config.js`
-  - Custom colors
-  - Font family configurations (Playfair Display, signature fonts)
-  - Extended theme settings
-
+  - Theme tokens for the dark system-map palette
 - **TypeScript Config**: `tsconfig.json`
   - Path aliases (`@/` points to `./src`)
-  - Compiler options
-
 - **Vite Config**: `vite.config.ts`
-  - Path resolution
-  - Build settings
+  - Path resolution and GitHub Pages build settings
 
 ## Design System
 
-### Color Scheme
-**Primary Gradient**: Blue → Purple → Pink
-- Blue: `#2563eb` (blue-600)
-- Purple: `#9333ea` (purple-600)
-- Pink: `#db2777` (pink-600)
-
-**Background Colors**:
-- Base: `#000000` (black)
-- Cards: `#18181b` (zinc-950), `#27272a` (zinc-900)
-- Borders: `#3f3f46` (zinc-800)
-
-**Text Colors**:
-- Primary: `#ffffff` (white)
-- Secondary: `#d4d4d8` (gray-300)
-- Muted: `#a1a1aa` (gray-400)
+### Visual Direction
+- **Theme**: Dark-only system-map / terminal interface
+- **Accent Palette**: Teal, cyan, blue, violet, and signal red for status states
+- **Surfaces**: Deep navy / charcoal panels with thin borders and subtle glow
+- **Mood**: Technical, precise, cinematic, and minimal
 
 ### Typography
-- **Headings**: Playfair Display (serif, elegant)
-- **Body**: Default system font stack
-- **Signature**: "Agbalumo" (handwritten style for name)
+- **Headings**: Clean display or mono-forward treatments depending on section
+- **Body**: System font stack / mono utility classes where needed
+- **Utility Classes**: `font-mono-tight`, `data-label`, `panel`, `panel-hover`, `scan-line`
 
 ### Icon Styling Pattern
-**Standard approach for all icons**:
+Use a consistent system for icons and badges:
 ```tsx
-<div className="w-[size] h-[size] bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 rounded-lg flex items-center justify-center">
-  <Icon className="h-[icon-size] w-[icon-size] text-white" />
+<div className="w-10 h-10 rounded-lg bg-teal-500/10 border border-teal-400/20 flex items-center justify-center">
+  <Icon className="h-5 w-5 text-teal-300" />
 </div>
 ```
-- Container sizes: 8x8, 10x10, 12x12, 16x16 (in 0.25rem units)
-- Icon colors: Always white (`text-white`) inside gradient backgrounds
-- **Never use** `bg-clip-text` with `text-transparent` on SVG icons (causes invisibility)
+- Keep icon colors solid and legible
+- Do not use gradient text clipping on SVG icons
+- Prefer restrained signal colors over bright rainbow gradients
 
 ### Animation Guidelines
-
 #### Framer Motion Patterns
-**Container/Item Animation** (for lists):
 ```tsx
 const container = {
   hidden: { opacity: 0 },
@@ -140,7 +122,7 @@ const item = {
 }
 ```
 
-**Scroll-Triggered Animations**:
+#### Scroll-Triggered Animations
 ```tsx
 <motion.div
   initial={{ opacity: 0, y: 20 }}
@@ -152,75 +134,9 @@ const item = {
 
 #### Custom CSS Animations
 Located in `src/index.css`:
-- `@keyframes gradient-flow`: Animated gradient text
-- `@keyframes float`: Floating icon effect
-- `@keyframes blob`: Blob/bubble morphing
-- `@keyframes wave-breathe`: Wave background breathing effect
-
-### Component Styling Patterns
-
-#### Card Components
-```tsx
-<Card className="bg-gradient-to-br from-zinc-950 to-zinc-900 border-zinc-800 hover:border-pink-600 transition-all duration-300 hover:shadow-xl hover:shadow-pink-600/20">
-```
-
-#### Section Titles
-```tsx
-<h2 className="text-4xl md:text-5xl font-bold mb-4 text-white">
-  Section Title
-</h2>
-<div className="w-24 h-1 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mx-auto rounded-full" />
-```
-
-#### Gradient Text
-```tsx
-<span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-  Gradient Text
-</span>
-```
-
-## Special Components
-
-### WavyBackground Component
-**Location**: `src/components/ui/wavy-background.tsx`
-
-**Purpose**: Animated SVG wave background for Hero section
-
-**Key Properties**:
-- Three layered SVG paths with independent animations
-- Gradients: `gradient1`, `gradient2`, `gradient3`
-- Animation durations: 12s, 10s, 16s
-- Blur effect: `blur-2xl`
-- Overlay gradient: Fades from transparent to black at bottom
-
-**Customization Points**:
-- Wave positions (Y-coordinates in path `d` attribute)
-- Color opacity (rgba values in gradients)
-- Animation speed (`dur` attribute in `<animate>`)
-- Blur intensity (className)
-
-### Wave Separator Components
-**Location**: `src/components/ui/wave.tsx`
-
-**Available Waves**:
-- `Wave1`: Standard wave separator
-- `Wave2`: Alternative wave pattern
-- `Wave3`: Third wave variation
-- `Wave4`: Fourth wave pattern
-
-**Props**:
-- `fill`: SVG fill color
-- `className`: Additional Tailwind classes
-- `flip`: Boolean to flip wave vertically
-
-**Usage**:
-```tsx
-<Wave3 
-  fill="rgb(0, 0, 0)" 
-  className="absolute -top-1 left-0 w-full z-20" 
-  flip 
-/>
-```
+- `blink` for terminal caret effects
+- `scan` for panel sweep effects
+- Reduced-motion handling must remain intact
 
 ## Navigation System
 
@@ -228,8 +144,8 @@ Located in `src/index.css`:
 **Location**: `src/components/Navbar.tsx`
 
 **Features**:
-- Sticky positioning with backdrop blur
-- Smooth scroll to sections
+- Sticky positioning with blur/backdrop treatment
+- Smooth scroll to sections via Lenis
 - Active section highlighting
 - Responsive mobile menu
 
@@ -253,25 +169,18 @@ Located in `src/index.css`:
 
 ### Common Responsive Patterns
 ```tsx
-// Grid layouts
 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-
-// Text sizes
 className="text-4xl md:text-5xl lg:text-6xl"
-
-// Spacing
 className="px-4 md:px-6 lg:px-8"
-
-// Flex direction
 className="flex flex-col md:flex-row"
 ```
 
 ## Best Practices
 
 ### 1. Data Management
-- Keep data arrays at the top of component files
-- Use TypeScript interfaces for type safety
-- Consider moving to separate data files (`src/data/`) if data grows
+- Keep data arrays near the component when small
+- Use TypeScript interfaces for structured content
+- Prefer service-layer data access for Firestore-backed content
 
 ### 2. Component Structure
 - One section per file
@@ -280,51 +189,51 @@ className="flex flex-col md:flex-row"
 
 ### 3. Styling
 - Use Tailwind utility classes
-- Maintain gradient consistency (blue→purple→pink)
-- Follow existing animation patterns
-- Never apply gradient text to SVG icons
+- Maintain the dark system-map aesthetic
+- Follow existing panel, scan-line, and status-dot patterns
+- Do not reintroduce the old blue→purple→pink portfolio theme
 
 ### 4. Animation
 - Use `viewport={{ once: true }}` for scroll animations
 - Stagger children for list animations
 - Keep duration reasonable (0.3s - 0.8s)
 
-### 5. Icons
-- Always wrap icons in gradient containers
-- Use white text color for icons inside gradients
-- Maintain consistent sizing (parent/icon ratio ~2:1)
+### 5. 3D Scene
+- Treat `src/components/scene/` as the source of truth for the background experience
+- Keep camera, particles, and overlays synchronized with scroll state
+- Avoid heavy per-frame work unless necessary
 
 ### 6. Performance
-- Use `React.lazy()` for code splitting if needed
-- Optimize images in `public/` folder
 - Keep bundle size minimal
+- Prefer lightweight effects over expensive ones
+- Optimize public assets and avoid unnecessary image handling in code paths
 
 ## Common Tasks
 
 ### Adding a New Section
 1. Create component in `src/components/sections/NewSection.tsx`
-2. Define data array within component
-3. Import Framer Motion animations
-4. Follow existing section structure pattern
-5. Add to `App.tsx` in appropriate order
-6. Add navigation link to `Navbar.tsx`
-7. Ensure section has unique `id` attribute
+2. Define data near the top or fetch from the service layer
+3. Import Framer Motion if the section animates on scroll
+4. Follow the existing panel-based structure
+5. Add to `App.tsx` in the correct order
+6. Add the navigation link to `Navbar.tsx`
+7. Ensure the section has a unique `id`
 
 ### Updating Content
-1. Locate data array in respective section component
-2. Modify object properties
-3. Ensure all required fields are present
-4. Icons must be from `lucide-react` package
+1. Locate the source of truth: component data or Firestore service
+2. Modify object properties or service queries
+3. Ensure required fields remain present
+4. Keep content concise and scannable
 
 ### Changing Colors
-1. Update color values in component classNames
-2. Maintain gradient pattern: `from-[color] via-[color] to-[color]`
-3. Update Wave background gradients in `wavy-background.tsx` if needed
+1. Update Tailwind classes and theme tokens carefully
+2. Preserve the dark palette and subtle signal accents
+3. Keep global CSS aligned with `src/index.css`
 
 ### Adding New Animations
 1. Define keyframes in `src/index.css`
-2. Apply animation class to element
-3. Consider using Framer Motion for scroll-triggered effects
+2. Apply animation class to the element
+3. Prefer Framer Motion for view-based motion
 
 ## Environment & Build
 
@@ -338,7 +247,7 @@ Starts dev server at `http://localhost:5173`
 ```bash
 npm run build
 ```
-Outputs to `dist/` directory
+Outputs to `dist/`
 
 ### Preview Production Build
 ```bash
@@ -352,41 +261,34 @@ npm run preview
 - `typescript`: Type safety
 - `vite`: Build tool
 
+### Scene & Motion
+- `three`, `@react-three/fiber`, `@react-three/drei`
+- `@react-three/postprocessing`
+- `framer-motion`
+- `lenis`
+- `zustand`
+
 ### Styling & UI
 - `tailwindcss`: Utility-first CSS
-- `framer-motion`: Animation library
 - `lucide-react`: Icon library
-- `class-variance-authority`: Component variants
-- `clsx` & `tailwind-merge`: Classname utilities
+- `class-variance-authority`
+- `clsx` & `tailwind-merge`
 
-### Type Definitions
-- `@types/react`
-- `@types/react-dom`
-- `@types/node`
+### Data
+- `firebase`
 
 ## Git Workflow
 This project is configured for deployment to GitHub Pages at `Nightmare99.github.io`.
 
 ## Notes for AI Agents
-
-1. **Consistency is Key**: Maintain the established gradient color scheme and animation patterns
-2. **Data-First**: Always verify data structure before modifying components
-3. **Test Responsiveness**: Check mobile, tablet, and desktop views
-4. **Icon Visibility**: Never use gradient text clipping on SVG icons
-5. **Animation Performance**: Keep animations smooth; avoid excessive motion
-6. **Type Safety**: Use TypeScript types for all data structures
-7. **Accessibility**: Ensure proper heading hierarchy and ARIA labels where needed
-
-## Future Enhancements to Consider
-
-1. **Data Separation**: Move hardcoded data to `src/data/` directory
-2. **CMS Integration**: Connect to headless CMS for dynamic content
-3. **Blog Section**: Add blog/articles section with MDX support
-4. **Dark/Light Mode**: Currently dark-only; could add theme toggle
-5. **Internationalization**: Add i18n support for multiple languages
-6. **Performance Metrics**: Add analytics and performance monitoring
-7. **SEO Optimization**: Add meta tags, sitemap, robots.txt
-8. **Testing**: Add unit tests (Vitest) and E2E tests (Playwright)
+1. Maintain the system-map design language and avoid reverting to the old gradient portfolio styling
+2. Verify data structures before changing section components or Firestore queries
+3. Test responsiveness across mobile, tablet, and desktop
+4. Keep icons readable and avoid gradient text clipping on SVGs
+5. Preserve animation performance and reduced-motion support
+6. Use TypeScript types for new data and props
+7. Maintain heading hierarchy and accessible navigation labels
+8. Do not read images during automated work unless explicitly required
 
 ## Contact & Maintenance
 - GitHub: [nightmare99](https://github.com/nightmare99)
@@ -394,5 +296,5 @@ This project is configured for deployment to GitHub Pages at `Nightmare99.github
 - LinkedIn: [mnq-](https://www.linkedin.com/in/mnq-/)
 
 ---
-**Last Updated**: October 2025  
-**Version**: 1.0.0
+**Last Updated**: July 2026  
+**Version**: 2.0.0

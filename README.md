@@ -1,89 +1,107 @@
-# Vishal Kumar - Portfolio Website
+# Vishal Kumar — Portfolio Website
 
-A modern, animated portfolio website built with React, TypeScript, Vite, and Tailwind CSS.
+A modern portfolio built with **React**, **TypeScript**, **Vite**, **TailwindCSS**, and **Three.js**.
+The current experience is a dark, terminal-inspired **system map** with a persistent 3D scene,
+Lenis-powered smooth scrolling, and content sections sourced from Firebase/Firestore.
 
 ## Features
 
-- 🎨 Modern UI with smooth animations using Framer Motion
-- 🌊 Beautiful CSS wave transitions between sections
-- ✨ Interactive dot background effects
-- 📱 Fully responsive design
-- 🎯 Smooth scroll navigation
-- 🎭 Dynamic content sections:
-  - Hero with animated introduction
-  - Work Experience timeline
-  - Featured Projects showcase
-  - Skills & Technologies
-  - Education background
-  - Achievements & Awards
-  - Contact information
+- **Three.js system map background** with `@react-three/fiber`
+- **Scroll-synced camera and scene overlays**
+- **Lenis smooth scrolling** for navigation and section transitions
+- **Responsive, panel-based layout** for each portfolio section
+- **Firestore-backed content layer** for portfolio data
+- **SEO-friendly metadata** with Open Graph, Twitter cards, robots, and sitemap support
+- **Reduced-motion support** for accessibility
 
 ## Tech Stack
 
-- **React 18** - UI library
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **Tailwind CSS** - Styling
-- **Framer Motion** - Animations
-- **Lucide React** - Icons
-- **shadcn/ui** - UI components
+- React 18
+- TypeScript
+- Vite
+- Tailwind CSS
+- Three.js
+- `@react-three/fiber`
+- `@react-three/drei`
+- `@react-three/postprocessing`
+- Framer Motion
+- Lenis
+- Zustand
+- Firebase / Firestore
+- Lucide React
+
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── scene/          # Three.js canvas, camera rig, overlays, particles
+│   ├── sections/       # Hero, Experience, Projects, Skills, Education, Achievements, Contact
+│   ├── ui/             # Reusable UI primitives
+│   ├── Navbar.tsx      # Sticky navigation
+│   └── ScrollProvider.tsx
+├── hooks/
+├── lib/
+├── services/
+├── types/
+├── App.tsx
+├── main.tsx
+└── index.css
+```
 
 ## Getting Started
 
 ### Prerequisites
+- Node.js 18+
+- npm
 
-- Node.js 18+ or higher
-- npm or yarn
+### Install
 
-### Installation
+```bash
+npm install
+```
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+### Run locally
 
-2. Start the development server:
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run dev
+```
 
-3. Open your browser and visit `http://localhost:5173`
+Open `http://localhost:5173`.
 
-### Build for Production
+### Build
 
 ```bash
 npm run build
 ```
 
-The built files will be in the `dist` directory.
-
-### Preview Production Build
+### Preview the production build
 
 ```bash
 npm run preview
 ```
 
-## Project Structure
+## SEO
 
-```
-src/
-├── components/
-│   ├── ui/              # Reusable UI components
-│   ├── sections/        # Page sections
-│   └── Navbar.tsx       # Navigation bar
-├── lib/
-│   └── utils.ts         # Utility functions
-├── App.tsx              # Main app component
-├── main.tsx             # Entry point
-└── index.css            # Global styles
-```
+This project includes:
+- A descriptive document title and meta description
+- Open Graph and Twitter card metadata
+- Canonical URL support
+- JSON-LD structured data
+- `public/robots.txt`
+- `public/sitemap.xml`
 
-## Customization
+## Deployment
 
-- Update personal information in the section components under `src/components/sections/`
-- Modify colors in `tailwind.config.js` and `src/index.css`
-- Adjust animations in individual component files
+The site is configured for GitHub Pages deployment.
+Use the provided deploy script when publishing the `dist/` output.
+
+## Notes
+
+- The site is dark-only by design.
+- Content is organized as sections and panels rather than a traditional gradient portfolio.
+- Avoid introducing image-based workflows into docs or tooling unless required.
 
 ## License
 
-MIT License - feel free to use this template for your own portfolio!
+MIT License
