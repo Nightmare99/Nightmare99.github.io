@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Menu, X } from "lucide-react"
+import { Menu, X, ArrowUpRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useScrollStore, SECTION_ORDER, type SectionId } from "@/lib/scrollStore"
 
@@ -84,6 +84,14 @@ export function Navbar() {
                   )}
                 </button>
               ))}
+              <span className="mx-1 h-4 w-px bg-void-line" />
+              <a
+                href="https://nightmare99.github.io/blog/"
+                className="flex items-center gap-1 px-3 py-2 font-mono text-[0.8rem] tracking-tight text-ink-muted transition-colors hover:text-signal-teal"
+              >
+                blog
+                <ArrowUpRight className="h-3 w-3" />
+              </a>
             </div>
 
             {/* progress readout */}
@@ -133,6 +141,13 @@ export function Navbar() {
                   {item.label}
                 </button>
               ))}
+              <a
+                href="https://nightmare99.github.io/blog/"
+                className="mt-1 flex items-center gap-2 rounded-sm border-t border-void-line px-3 pt-4 pb-2 text-left font-mono text-sm text-ink-muted"
+              >
+                blog
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </motion.div>
         )}
