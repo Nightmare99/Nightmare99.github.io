@@ -38,7 +38,7 @@ const fallbackExperiences: ExperienceType[] = [
   },
 ]
 
-const BAR_COLORS = ["bg-signal-teal", "bg-signal-blue", "bg-signal-violet", "bg-signal-amber"]
+const BAR_COLORS = ["bg-signal-cyan", "bg-signal-pink", "bg-signal-cyan", "bg-signal-pink"]
 
 export function Experience() {
   const [experiences, setExperiences] = useState<ExperienceType[]>(fallbackExperiences)
@@ -75,7 +75,7 @@ export function Experience() {
         <div className="panel mx-auto max-w-4xl">
           <PanelHeader path="GET /experience" status={loading ? "202 fetching" : "200 OK"} />
 
-          <div className="divide-y divide-void-line">
+          <div className="divide-y-2 divide-void-line">
             {experiences.map((exp, index) => {
               const { months, isPresent } = parsed[index]
               const widthPct = Math.max(8, (months / maxMonths) * 100)
@@ -92,8 +92,8 @@ export function Experience() {
                 >
                   <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
                     <div>
-                      <h3 className="text-lg font-semibold text-ink">{exp.title}</h3>
-                      <p className="font-mono text-sm text-signal-teal">{exp.company}</p>
+                      <h3 className="text-lg font-bold text-ink">{exp.title}</h3>
+                      <p className="font-mono text-sm text-signal-cyan">{exp.company}</p>
                     </div>
                     <div className="flex items-center gap-3 font-mono text-xs text-ink-faint">
                       <span className="flex items-center gap-1">
@@ -106,25 +106,25 @@ export function Experience() {
 
                   {/* Waterfall duration bar */}
                   <div className="mb-5 flex items-center gap-3">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-void-line">
+                    <div className="h-2.5 flex-1 overflow-hidden border-2 border-void-line bg-void-raised">
                       <motion.div
                         initial={{ width: 0 }}
                         whileInView={{ width: `${widthPct}%` }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.9, delay: index * 0.08 + 0.15, ease: "easeOut" }}
-                        className={`h-full rounded-full ${barColor} ${isPresent ? "animate-pulse" : ""}`}
+                        className={`h-full ${barColor} ${isPresent ? "animate-pulse" : ""}`}
                       />
                     </div>
                     <span className="whitespace-nowrap font-mono text-xs text-ink-faint">
                       {formatDuration(months)}
-                      {isPresent && <span className="ml-1 text-signal-teal">● live</span>}
+                      {isPresent && <span className="ml-1 text-signal-cyan">● live</span>}
                     </span>
                   </div>
 
                   <ul className="space-y-2.5">
                     {exp.achievements.map((achievement, i) => (
                       <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-muted">
-                        <span className="mt-1 font-mono text-signal-teal/70">›</span>
+                        <span className="mt-1 font-mono text-signal-cyan/70">›</span>
                         <span>{achievement}</span>
                       </li>
                     ))}

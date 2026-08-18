@@ -73,7 +73,7 @@ export function Contact() {
           title="Open a connection"
           description="Reaching out initiates a handshake — I usually respond within a day."
           align="center"
-          accent="text-signal-blue"
+          accent="text-signal-cyan"
         />
 
         <div className="panel mx-auto max-w-3xl">
@@ -85,17 +85,17 @@ export function Contact() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+              className="grid grid-cols-1 gap-4 md:grid-cols-3"
             >
               {contactInfo.map((info, index) => {
                 const Icon = getIcon(info.icon)
                 const content = (
                   <>
-                    <Icon className="h-4 w-4 text-signal-blue" />
+                    <Icon className="h-4 w-4 text-signal-cyan" />
                     <span className="mt-2 font-mono text-[0.65rem] uppercase tracking-wide text-ink-faint">
                       {info.label}
                     </span>
-                    <span className="mt-1 truncate text-sm text-ink">{info.value}</span>
+                    <span className="mt-1 w-full truncate text-center text-[0.7rem] text-ink">{info.value}</span>
                   </>
                 )
                 return info.href ? (
@@ -122,7 +122,7 @@ export function Contact() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.15 }}
-              className="mt-8 flex flex-col items-center gap-6 border-t border-void-line pt-8 text-center"
+              className="mt-8 flex flex-col items-center gap-6 border-t-2 border-void-line pt-8 text-center"
             >
               <div className="flex gap-3">
                 {socialLinks.map((link, index) => {

@@ -59,7 +59,7 @@ export function Hero() {
               transition={{ duration: 0.6 }}
               className="mb-5 flex items-center gap-2.5 font-mono text-xs text-ink-muted"
             >
-              <span className="status-dot text-signal-teal" />
+              <span className="status-dot text-signal-cyan" />
               <span>system status: online</span>
             </motion.div>
 
@@ -67,7 +67,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-5xl font-semibold tracking-tight text-ink md:text-6xl lg:text-7xl"
+              className="text-5xl font-bold tracking-tight text-ink md:text-6xl lg:text-7xl"
             >
               {profile.name}
             </motion.h1>
@@ -76,7 +76,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.22 }}
-              className="mt-4 font-mono text-lg text-signal-teal md:text-xl"
+              className="mt-4 inline-block border-2 border-void-line bg-signal-lime px-2.5 py-1 font-mono text-lg font-semibold italic text-void shadow-brutal-sm md:text-xl"
             >
               {profile.title}
             </motion.p>
@@ -85,7 +85,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.32 }}
-              className="mt-5 max-w-lg text-base text-ink-muted md:text-lg"
+              className="mt-6 max-w-lg text-base italic text-ink-muted md:text-lg"
             >
               {profile.description}
             </motion.p>
@@ -112,7 +112,7 @@ export function Hero() {
                   document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })
                 }
               >
-                view services →
+                view projects →
               </Button>
             </motion.div>
 
@@ -126,7 +126,7 @@ export function Hero() {
                 href="https://www.linkedin.com/in/mnq-/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-signal-teal"
+                className="transition-colors hover:text-signal-cyan"
                 aria-label="LinkedIn"
               >
                 <Linkedin className="h-5 w-5" />
@@ -135,14 +135,14 @@ export function Hero() {
                 href="https://github.com/nightmare99"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-signal-teal"
+                className="transition-colors hover:text-signal-cyan"
                 aria-label="GitHub"
               >
                 <Github className="h-5 w-5" />
               </a>
               <a
                 href="mailto:vishal.s.kumar99@gmail.com"
-                className="transition-colors hover:text-signal-teal"
+                className="transition-colors hover:text-signal-cyan"
                 aria-label="Email"
               >
                 <Mail className="h-5 w-5" />
@@ -157,26 +157,26 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.3 }}
             className="panel scan-line hidden font-mono text-xs sm:block"
           >
-            <div className="flex items-center gap-2 border-b border-void-line px-4 py-2.5 text-ink-faint">
+            <div className="flex items-center gap-2 border-b-2 border-void-line bg-signal-lime px-4 py-2.5 text-void">
               <span className="flex gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-signal-rose/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-signal-amber/70" />
-                <span className="h-2.5 w-2.5 rounded-full bg-signal-teal/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-void/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-void/70" />
+                <span className="h-2.5 w-2.5 rounded-full bg-void/70" />
               </span>
-              <span className="ml-2">boot.sh</span>
+              <span className="ml-2 font-semibold">boot.sh</span>
             </div>
             <div className="space-y-2 px-4 py-5">
               {BOOT_LINES.slice(0, visibleLines).map((line, i) => (
                 <div key={i} className="flex gap-2 text-ink-muted">
-                  <span className="text-signal-teal">$</span>
-                  <span className={i === BOOT_LINES.length - 1 ? "text-signal-teal" : ""}>
+                  <span className="text-signal-cyan">$</span>
+                  <span className={i === BOOT_LINES.length - 1 ? "text-signal-cyan" : ""}>
                     {line}
                   </span>
                 </div>
               ))}
               {visibleLines < BOOT_LINES.length && (
                 <div className="flex gap-2">
-                  <span className="text-signal-teal">$</span>
+                  <span className="text-signal-cyan">$</span>
                   <span className="caret" />
                 </div>
               )}

@@ -80,13 +80,13 @@ export function Skills() {
           route="/registry"
           title="Package registry"
           description={`${totalPackages} dependencies resolved across ${skillCategories.length} namespaces.`}
-          accent="text-signal-violet"
+          accent="text-signal-pink"
         />
 
         <div className="panel mx-auto max-w-5xl">
           <PanelHeader path="GET /registry" status={loading ? "202 fetching" : "200 OK"} />
 
-          <div className="grid grid-cols-1 divide-y divide-void-line md:grid-cols-2 md:divide-x md:divide-y-0">
+          <div className="grid grid-cols-1 divide-y-2 divide-void-line md:grid-cols-2 md:divide-x-2 md:divide-y-0">
             {skillCategories.map((category, index) => {
               const Icon = getIcon(category.icon)
               return (
@@ -99,7 +99,7 @@ export function Skills() {
                   className="p-6"
                 >
                   <div className="mb-4 flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 text-signal-violet" />
+                    <Icon className="h-4 w-4 text-signal-pink" />
                     <h3 className="font-mono text-sm font-semibold text-ink">
                       {category.title}
                     </h3>

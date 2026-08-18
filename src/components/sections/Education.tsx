@@ -50,7 +50,7 @@ export function Education() {
           route="/build-log"
           title="Build log"
           description={loading ? "fetching build history..." : "Every build in this pipeline passed."}
-          accent="text-signal-teal"
+          accent="text-signal-cyan"
         />
 
         <div className="mx-auto max-w-3xl space-y-4">
@@ -63,23 +63,23 @@ export function Education() {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="panel panel-hover flex items-start gap-4 p-5"
             >
-              <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-sm border border-signal-teal/30 bg-signal-teal/10 text-signal-teal">
+              <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center border-2 border-void-line bg-signal-cyan text-void">
                 <CheckCircle2 className="h-4 w-4" />
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <h3 className="flex items-center gap-2 font-semibold text-ink">
+                  <h3 className="flex items-center gap-2 font-bold text-ink">
                     <GraduationCap className="h-4 w-4 text-ink-faint" />
                     {edu.degree}
                   </h3>
-                  <span className="font-mono text-xs text-signal-teal">build passed</span>
+                  <span className="font-mono text-xs text-signal-cyan">build passed</span>
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">{edu.field}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-faint">
                   <span>{edu.institution}</span>
                   <span>{edu.period}</span>
-                  <span className="text-signal-teal">score: {edu.cgpa}</span>
+                  <span className="text-signal-cyan">score: {edu.cgpa}</span>
                 </div>
               </div>
             </motion.div>

@@ -71,12 +71,12 @@ export function Achievements() {
           route="/events"
           title="Event stream"
           description="Notable events emitted onto the timeline, most recent first."
-          accent="text-signal-rose"
+          accent="text-signal-pink"
         />
 
         <div className="panel mx-auto max-w-4xl">
           <PanelHeader path="GET /events?tail=4" status={loading ? "202 fetching" : "200 OK"} />
-          <div className="divide-y divide-void-line">
+          <div className="divide-y-2 divide-void-line">
             {achievements.map((achievement, index) => {
               const Icon = getIcon(achievement.icon)
               return (
@@ -89,19 +89,19 @@ export function Achievements() {
                   className="flex items-center gap-4 p-5 font-mono text-sm"
                 >
                   <span className="hidden text-xs text-ink-faint sm:inline">{achievement.date}</span>
-                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-sm border border-signal-rose/30 bg-signal-rose/10 text-signal-rose">
+                  <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center border-2 border-void-line bg-signal-pink text-void">
                     <Icon className="h-3.5 w-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-ink">
-                      <span className="text-signal-rose">event.emit</span>(
+                      <span className="text-signal-pink">event.emit</span>(
                       <span className="text-ink">"{achievement.title}"</span>)
                     </p>
                     <p className="truncate text-xs text-ink-muted">
                       {achievement.description} — {achievement.organization}
                     </p>
                   </div>
-                  <span className="ml-auto flex-shrink-0 text-xs text-signal-teal sm:hidden">
+                  <span className="ml-auto flex-shrink-0 text-xs text-signal-cyan sm:hidden">
                     {achievement.date}
                   </span>
                 </motion.div>

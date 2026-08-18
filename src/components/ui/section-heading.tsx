@@ -16,7 +16,7 @@ export function SectionHeading({
   title,
   description,
   align = "left",
-  accent = "text-signal-teal",
+  accent = "text-signal-cyan",
 }: SectionHeadingProps) {
   return (
     <motion.div
@@ -28,19 +28,26 @@ export function SectionHeading({
     >
       <div
         className={cn(
-          "mb-3 flex items-center gap-3 font-mono text-xs",
+          "mb-4 flex items-center gap-3 font-mono text-xs",
           align === "center" && "justify-center"
         )}
       >
-        <span className={accent}>{index}</span>
-        <span className="h-px w-8 bg-void-line" />
+        <span
+          className={cn(
+            "flex h-7 w-7 items-center justify-center border-2 border-void-line bg-void-raised font-bold shadow-brutal-sm",
+            accent
+          )}
+        >
+          {index}
+        </span>
+        <span className="h-0.5 w-8 bg-void-line" />
         <span className="data-label">{route}</span>
       </div>
-      <h2 className="text-3xl font-semibold tracking-tight text-ink md:text-4xl">
+      <h2 className="text-3xl font-bold tracking-tight text-ink md:text-4xl">
         {title}
       </h2>
       {description && (
-        <p className={cn("mt-3 max-w-xl text-ink-muted", align === "center" && "mx-auto")}>
+        <p className={cn("mt-3 max-w-xl italic text-ink-muted", align === "center" && "mx-auto")}>
           {description}
         </p>
       )}

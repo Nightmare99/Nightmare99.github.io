@@ -29,9 +29,8 @@ interface ScrollState {
 }
 
 /**
- * Global scroll state shared between the DOM (Lenis smooth scroll + IntersectionObserver)
- * and the persistent Three.js canvas that lives outside the React Three Fiber tree.
- * The canvas reads this store every frame via getState() to avoid re-render overhead.
+ * Global scroll state shared between the DOM (Lenis smooth scroll + IntersectionObserver),
+ * the BlueprintGrid background parallax, and the SystemRail section markers.
  */
 export const useScrollStore = create<ScrollState>((set) => ({
   progress: 0,

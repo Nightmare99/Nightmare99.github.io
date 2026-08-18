@@ -4,9 +4,9 @@ import { useScrollStore } from '@/lib/scrollStore'
 
 /**
  * Mounts a Lenis smooth-scroll instance on the window and pipes overall
- * scroll progress into the global store every frame, which the persistent
- * Three.js canvas reads to drive the camera. Section-level active state is
- * tracked separately via IntersectionObserver in useActiveSection.
+ * scroll progress into the global store every frame, which drives the
+ * BlueprintGrid background parallax. Section-level active state is tracked
+ * separately via IntersectionObserver in useActiveSection.
  */
 export function ScrollProvider({ children }: { children: React.ReactNode }) {
   const rafRef = useRef<number>()

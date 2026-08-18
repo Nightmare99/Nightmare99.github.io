@@ -17,8 +17,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        sans: ['Victor Mono', 'ui-monospace', 'monospace'],
+        mono: ['Victor Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -54,30 +54,37 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // System-map signal palette
+        // Neo-brutalist system-map palette — flat fills, no gradients/glow.
         void: {
-          DEFAULT: "#0A0D12",
-          deep: "#05070A",
-          raised: "#10141C",
-          line: "#1C2230",
+          DEFAULT: "#0E0E10",
+          deep: "#08080A",
+          raised: "#1C1C1F",
+          line: "#F5F1E8",
         },
+        // Primary/chrome: lime. Secondary accents: cyan, hot pink.
         signal: {
-          teal: "#5EEAD4",
-          blue: "#7C9CFF",
-          amber: "#FFB454",
-          rose: "#FF6B81",
-          violet: "#B9A2FF",
+          lime: "#CCFF00",
+          cyan: "#00F0FF",
+          pink: "#FF2E9B",
         },
         ink: {
-          DEFAULT: "#E7ECF3",
-          muted: "#8B93A7",
-          faint: "#586178",
+          DEFAULT: "#F5F1E8",
+          muted: "#B5AFA6",
+          faint: "#77726B",
         },
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "var(--radius)",
+        sm: "var(--radius)",
+      },
+      boxShadow: {
+        brutal: "6px 6px 0 0 #F5F1E8",
+        "brutal-sm": "4px 4px 0 0 #F5F1E8",
+        "brutal-lg": "8px 8px 0 0 #F5F1E8",
+        "brutal-lime": "6px 6px 0 0 #CCFF00",
+        "brutal-press": "2px 2px 0 0 #F5F1E8",
+        "brutal-none": "0 0 0 0 #F5F1E8",
       },
       keyframes: {
         "accordion-down": {

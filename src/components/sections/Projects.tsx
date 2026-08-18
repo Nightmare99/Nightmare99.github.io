@@ -67,7 +67,7 @@ export function Projects() {
           route="/services"
           title="Service catalog"
           description={`${projects.length} services currently deployed to production.${loading ? "" : ""}`}
-          accent="text-signal-amber"
+          accent="text-signal-pink"
         />
 
         <div className="grid max-w-6xl grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -83,16 +83,16 @@ export function Projects() {
                 className="panel panel-hover group flex h-full flex-col p-6"
               >
                 <div className="mb-4 flex items-start justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-void-line bg-void-raised text-signal-amber">
+                  <div className="flex h-9 w-9 items-center justify-center border-2 border-void-line bg-signal-pink text-void">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <span className="flex items-center gap-1.5 font-mono text-[0.65rem] text-signal-teal">
+                  <span className="flex items-center gap-1.5 font-mono text-[0.65rem] font-semibold text-signal-cyan">
                     <span className="status-dot" />
                     healthy
                   </span>
                 </div>
 
-                <h3 className="text-base font-semibold text-ink">{project.title}</h3>
+                <h3 className="text-base font-bold text-ink">{project.title}</h3>
                 <p className="mt-1 font-mono text-xs text-ink-faint">{project.description}</p>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -103,10 +103,10 @@ export function Projects() {
                   ))}
                 </div>
 
-                <ul className="mt-5 flex-1 space-y-2 border-t border-void-line pt-4">
+                <ul className="mt-5 flex-1 space-y-2 border-t-2 border-void-line pt-4">
                   {project.highlights.map((highlight, i) => (
                     <li key={i} className="flex gap-2 text-sm leading-relaxed text-ink-muted">
-                      <span className="mt-1 font-mono text-signal-amber/70">▸</span>
+                      <span className="mt-1 font-mono text-signal-pink/70">▸</span>
                       <span>{highlight}</span>
                     </li>
                   ))}

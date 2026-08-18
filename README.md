@@ -1,13 +1,13 @@
 # Vishal Kumar — Portfolio Website
 
-A modern portfolio built with **React**, **TypeScript**, **Vite**, **TailwindCSS**, and **Three.js**.
-The current experience is a dark, terminal-inspired **system map** with a persistent 3D scene,
-Lenis-powered smooth scrolling, and content sections sourced from Firebase/Firestore.
+A modern portfolio built with **React**, **TypeScript**, **Vite**, and **TailwindCSS**.
+The current experience is a dark, neo-brutalist, terminal-inspired **system map** with a flat
+blueprint-grid background, Lenis-powered smooth scrolling, and content sections sourced from
+Firebase/Firestore.
 
 ## Features
 
-- **Three.js system map background** with `@react-three/fiber`
-- **Scroll-synced camera and scene overlays**
+- **Flat blueprint-grid background** with a scroll-linked "system rail" section map
 - **Lenis smooth scrolling** for navigation and section transitions
 - **Responsive, panel-based layout** for each portfolio section
 - **Firestore-backed content layer** for portfolio data
@@ -20,10 +20,6 @@ Lenis-powered smooth scrolling, and content sections sourced from Firebase/Fires
 - TypeScript
 - Vite
 - Tailwind CSS
-- Three.js
-- `@react-three/fiber`
-- `@react-three/drei`
-- `@react-three/postprocessing`
 - Framer Motion
 - Lenis
 - Zustand
@@ -35,7 +31,7 @@ Lenis-powered smooth scrolling, and content sections sourced from Firebase/Fires
 ```text
 src/
 ├── components/
-│   ├── scene/          # Three.js canvas, camera rig, overlays, particles
+│   ├── background/      # Flat blueprint-grid backdrop and system rail nav
 │   ├── sections/       # Hero, Experience, Projects, Skills, Education, Achievements, Contact
 │   ├── ui/             # Reusable UI primitives
 │   ├── Navbar.tsx      # Sticky navigation

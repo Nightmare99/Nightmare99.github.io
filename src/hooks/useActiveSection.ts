@@ -3,8 +3,8 @@ import { useScrollStore, SECTION_ORDER, type SectionId } from '@/lib/scrollStore
 
 /**
  * Observes all top-level section elements and updates the global store with
- * whichever is most visible. Used for nav highlighting and to pulse the
- * matching node in the 3D scene.
+ * whichever is most visible. Used for nav highlighting and the SystemRail
+ * marker.
  */
 export function useActiveSection() {
   useEffect(() => {

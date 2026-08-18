@@ -1,16 +1,16 @@
 # Development Guidelines - Vishal Kumar Portfolio
 
 ## Project Overview
-This is a modern portfolio website built with React, TypeScript, Vite, TailwindCSS, and Three.js.
-The current design is a dark, terminal-inspired **system map** with a persistent `@react-three/fiber` background,
-Lenis-driven scroll syncing, and section-based content panels.
+This is a modern portfolio website built with React, TypeScript, Vite, and TailwindCSS.
+The current design is a dark, neo-brutalist, terminal-inspired **system map** with a flat
+blueprint-grid background and a scroll-synced "system rail" section nav, Lenis-driven scroll
+syncing, and section-based content panels.
 
 ## Technology Stack
 - **Framework**: React 18 with TypeScript
 - **Build Tool**: Vite
 - **Styling**: TailwindCSS
-- **3D / Scene Rendering**: Three.js, `@react-three/fiber`, `@react-three/drei`
-- **Postprocessing**: `@react-three/postprocessing`
+- **Background**: Flat CSS/SVG blueprint grid + system rail (`src/components/background/`) — no WebGL
 - **Scrolling**: Lenis
 - **State**: Zustand
 - **Data**: Firebase / Firestore
@@ -22,7 +22,7 @@ Lenis-driven scroll syncing, and section-based content panels.
 vishalkumar.com/
 ├── src/
 │   ├── components/
-│   │   ├── scene/             # Three.js background, camera, particles, overlays
+│   │   ├── background/        # Flat blueprint-grid backdrop and system rail nav
 │   │   ├── sections/          # Main content sections
 │   │   ├── ui/                # Reusable UI components
 │   │   ├── Navbar.tsx         # Navigation bar
@@ -47,8 +47,8 @@ vishalkumar.com/
 ```text
 App.tsx
 ├── ScrollProvider
-├── SystemMapCanvas (persistent 3D background)
-├── SceneOverlay
+├── BlueprintGrid (flat, static background + parallax shapes)
+├── SystemRail (fixed section-map nav, lg+ only)
 ├── Navbar (sticky navigation)
 └── Main Content
     ├── Hero
@@ -198,10 +198,10 @@ className="flex flex-col md:flex-row"
 - Stagger children for list animations
 - Keep duration reasonable (0.3s - 0.8s)
 
-### 5. 3D Scene
-- Treat `src/components/scene/` as the source of truth for the background experience
-- Keep camera, particles, and overlays synchronized with scroll state
-- Avoid heavy per-frame work unless necessary
+### 5. Background
+- Treat `src/components/background/` as the source of truth for the background experience
+- Keep it flat: no gradients, blur, or lighting — only solid fills, hairlines, and hard-edged shapes
+- Drive parallax/motion off `useScrollStore`, not per-frame render loops
 
 ### 6. Performance
 - Keep bundle size minimal
@@ -261,9 +261,7 @@ npm run preview
 - `typescript`: Type safety
 - `vite`: Build tool
 
-### Scene & Motion
-- `three`, `@react-three/fiber`, `@react-three/drei`
-- `@react-three/postprocessing`
+### Motion
 - `framer-motion`
 - `lenis`
 - `zustand`
