@@ -1,128 +1,161 @@
-import { useEffect, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Menu, X, ArrowUpRight } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { useScrollStore, SECTION_ORDER, type SectionId } from "@/lib/scrollStore"
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
+import Magnet from '@/components/reactbits/Magnet'
+import { useScrollStore, type SectionId } from '@/lib/scrollStore'
+import { cn } from '@/lib/utils'
 
 const navItems: { id: SectionId; label: string; route: string }[] = [
-  { id: "home", label: "Home", route: "/" },
-  { id: "experience", label: "Experience", route: "/experience" },
-  { id: "projects", label: "Projects", route: "/projects" },
-  { id: "skills", label: "Skills", route: "/skills" },
-  { id: "education", label: "Education", route: "/education" },
-  { id: "achievements", label: "Achievements", route: "/achievements" },
-  { id: "contact", label: "Contact", route: "/contact" },
+  { id: 'home', label: 'Home', route: '/' },
+  { id: 'experience', label: 'Experience', route: '/experience' },
+  { id: 'projects', label: 'Projects', route: '/projects' },
+  { id: 'skills', label: 'Skills', route: '/skills' },
+  { id: 'education', label: 'Education', route: '/education' },
+  { id: 'achievements', label: 'Awards', route: '/achievements' },
+  { id: 'contact', label: 'Contact', route: '/contact' },
 ]
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const activeSection = useScrollStore((s) => s.activeSection)
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 40)
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
-
   const scrollToSection = (id: SectionId) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     setIsMobileMenuOpen(false)
   }
 
-  const activeRoute = navItems.find((n) => n.id === activeSection)?.route ?? "/"
-  const activeIndex = SECTION_ORDER.indexOf(activeSection)
-
   return (
     <>
-      <motion.nav
-        initial={{ y: -80 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.5 }}
-        className={cn(
-          "fixed top-0 left-0 right-0 z-50 border-b-2 transition-colors duration-300",
-          isScrolled
-            ? "border-void-line bg-void"
-            : "border-void-line bg-void/0"
-        )}
-      >
-        <div className="container mx-auto px-4 md:px-8">
-          <div className="flex h-14 items-center justify-between">
-            <button
-              onClick={() => scrollToSection("home")}
-              className="group flex items-center gap-2.5 font-mono text-sm text-ink"
-            >
-              <span className="status-dot text-signal-lime" />
-              <span className="font-bold tracking-tight">vishal.kumar</span>
-              <span className="hidden text-ink-faint sm:inline">
-                {activeRoute}
-              </span>
-            </button>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-8">
+        <nav
+          aria-label="Primary navigation"
+          className="pointer-events-auto mx-auto flex max-w-6xl items-stretch justify-between border-2 border-void-line bg-void-surface/95 shadow-brutal-sm backdrop-blur-xl"
+        >
+          {/* Left: Perfectly aligned square brutalist VK logo + wordmark */}
+          <button
+            type="button"
+            onClick={() => scrollToSection('home')}
+            className="group flex items-center gap-3 border-r-2 border-void-line px-3.5 py-2.5 text-left transition-colors hover:bg-void-raised focus-visible:outline-none"
+            aria-label="Back to top"
+          >
+            <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center border-2 border-void-line bg-signal-lime font-mono text-xs font-extrabold leading-none tracking-tight text-void transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
+              VK
+            </span>
+            <span className="hidden font-mono text-xs font-bold tracking-tight text-ink sm:inline">
+              vishal.kumar
+            </span>
+          </button>
 
-            {/* Desktop-only extras: SystemRail (lg+) already covers section nav */}
-            <div className="hidden items-center gap-4 lg:flex">
-              <a
-                href="https://nightmare99.github.io/blog/"
-                className="flex items-center gap-1 font-mono text-[0.8rem] font-semibold tracking-tight text-ink-muted transition-colors hover:text-signal-lime"
+          {/* Center: Desktop sharp neo-brutalist nav segments */}
+          <div className="hidden flex-1 items-stretch justify-center lg:flex">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'relative flex items-center justify-center px-3.5 font-mono text-xs font-semibold tracking-tight transition-colors xl:px-4',
+                    isActive
+                      ? 'text-void'
+                      : 'text-ink-muted hover:bg-void-raised/80 hover:text-ink'
+                  )}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="brutal-nav-active"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-y-0 inset-x-0 z-0 bg-signal-lime"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Right: Blog CTA + Mobile Menu Toggle */}
+          <div className="flex items-stretch">
+            <div className="hidden border-l-2 border-void-line bg-void-raised sm:flex sm:items-stretch">
+              <Magnet
+                padding={24}
+                magnetStrength={3.5}
+                scale={1.01}
+                style={{ display: 'flex' }}
+                wrapperClassName="h-full items-stretch"
+                innerClassName="flex h-full items-stretch"
               >
-                blog
-                <ArrowUpRight className="h-3 w-3" />
-              </a>
-              <span className="h-4 w-0.5 bg-void-line" />
-              <div className="flex items-center gap-2 font-mono text-xs text-ink-faint">
-                <span>node</span>
-                <span className="text-signal-lime">
-                  {String(activeIndex + 1).padStart(2, "0")}
-                </span>
-                <span>/</span>
-                <span>{String(SECTION_ORDER.length).padStart(2, "0")}</span>
-              </div>
+                <a
+                  href="https://nightmare99.github.io/blog/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-full items-center gap-1.5 bg-void-raised px-4 font-mono text-xs font-bold leading-none text-ink transition-colors hover:bg-signal-cyan hover:text-void"
+                >
+                  <span>blog</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </Magnet>
             </div>
 
-            {/* Menu Button — covers mobile and the md..lg gap where SystemRail is hidden */}
             <button
-              className="text-ink lg:hidden"
+              type="button"
               onClick={() => setIsMobileMenuOpen((v) => !v)}
               aria-label="Toggle navigation menu"
+              aria-expanded={isMobileMenuOpen}
+              className="flex items-center justify-center border-l-2 border-void-line bg-void-raised px-3.5 text-ink transition-colors hover:bg-signal-lime hover:text-void lg:hidden"
             >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
-        </div>
-      </motion.nav>
+        </nav>
+      </header>
 
-      {/* Mobile Menu */}
+      {/* Mobile Neo-Brutalist Dropdown Menu */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            className="fixed top-14 left-0 right-0 z-40 border-b-2 border-void-line bg-void lg:hidden"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-x-4 top-[4.5rem] z-40 border-2 border-void-line bg-void-surface/95 shadow-brutal backdrop-blur-xl md:inset-x-8 lg:hidden"
           >
-            <div className="container mx-auto flex flex-col gap-1 px-4 py-4">
-              {navItems.map((item, i) => (
-                <button
-                  key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-3 text-left font-mono text-sm font-semibold",
-                    activeSection === item.id
-                      ? "bg-signal-lime text-void"
-                      : "text-ink-muted"
-                  )}
-                >
-                  <span className={activeSection === item.id ? "text-void/60" : "text-ink-faint"}>
-                    {String(i).padStart(2, "0")}
-                  </span>
-                  {item.label}
-                </button>
-              ))}
+            <div className="divide-y divide-void-line/20">
+              {navItems.map((item, idx) => {
+                const isActive = activeSection === item.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => scrollToSection(item.id)}
+                    className={cn(
+                      'flex w-full items-center justify-between px-4 py-3 text-left font-mono text-xs font-semibold transition-colors',
+                      isActive
+                        ? 'bg-signal-lime text-void'
+                        : 'text-ink-muted hover:bg-void-raised hover:text-ink'
+                    )}
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className={isActive ? 'text-void/70' : 'text-ink-faint'}>
+                        {String(idx).padStart(2, '0')}
+                      </span>
+                      <span>{item.label}</span>
+                    </span>
+                    <span className={isActive ? 'text-void/70' : 'text-ink-faint'}>
+                      {item.route}
+                    </span>
+                  </button>
+                )
+              })}
               <a
                 href="https://nightmare99.github.io/blog/"
-                className="mt-1 flex items-center gap-2 border-t-2 border-void-line px-3 pt-4 pb-2 text-left font-mono text-sm text-ink-muted"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-between bg-void-raised px-4 py-3 font-mono text-xs font-bold text-signal-cyan sm:hidden"
               >
-                blog
+                <span>blog</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
