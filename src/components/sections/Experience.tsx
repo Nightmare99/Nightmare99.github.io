@@ -75,10 +75,10 @@ export function Experience() {
         />
 
         <div className="relative space-y-8 pl-0 md:pl-10">
-          {/* Neo-brutalist vertical spine */}
+          {/* Neo-brutalist vertical spine (centered at x = 16px) */}
           <div
             aria-hidden="true"
-            className="absolute bottom-6 left-3 top-6 hidden w-0.5 bg-void-line/30 md:block"
+            className="absolute bottom-8 left-4 top-[58px] hidden w-0.5 -translate-x-1/2 bg-void-line/35 md:block"
           />
 
           {experiences.map((exp, index) => {
@@ -168,10 +168,10 @@ export function Experience() {
                 transition={{ duration: 0.55, delay: index * 0.08 }}
                 className="relative"
               >
-                {/* Square brutalist timeline node */}
+                {/* Square brutalist timeline node (centered at x = 16px, aligned with Briefcase icon) */}
                 <span
                   aria-hidden="true"
-                  className={`absolute -left-10 top-10 hidden h-5 w-5 -translate-x-1/2 items-center justify-center border-2 border-void-line md:flex ${
+                  className={`absolute -left-6 top-[48px] z-10 hidden h-5 w-5 -translate-x-1/2 items-center justify-center border-2 border-void-line md:flex ${
                     isPresent ? 'bg-signal-cyan' : 'bg-signal-pink'
                   }`}
                 />
