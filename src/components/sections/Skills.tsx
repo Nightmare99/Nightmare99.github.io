@@ -1,8 +1,7 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { SectionHeading } from '@/components/ui/section-heading'
 import SpotlightCard from '@/components/reactbits/SpotlightCard'
-import LogoLoop, { type LogoItem } from '@/components/reactbits/LogoLoop'
 import { getSkills } from '@/services/portfolioService'
 import { getIcon } from '@/lib/iconMap'
 import type { SkillCategory as SkillCategoryType } from '@/types/portfolio'
@@ -81,22 +80,6 @@ export function Skills() {
 
   const totalSkills = skillCategories.reduce((acc, c) => acc + c.skills.length, 0)
 
-  const marqueeItems: LogoItem[] = useMemo(() => {
-    return skillCategories.flatMap((category, catIdx) => {
-      const Icon = getIcon(category.icon)
-      const accent = CATEGORY_ACCENTS[catIdx % CATEGORY_ACCENTS.length].color
-      return category.skills.map((skill) => ({
-        title: skill,
-        node: (
-          <span className="inline-flex items-center gap-2 border-2 border-void-line/60 bg-void-raised px-3.5 py-1.5 font-mono text-xs font-medium text-ink">
-            <Icon className="h-3.5 w-3.5" style={{ color: accent }} />
-            <span>{skill}</span>
-          </span>
-        ),
-      }))
-    })
-  }, [skillCategories])
-
   return (
     <section id="skills" className="relative py-24 md:py-28 lg:py-32">
       <div className="container mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
@@ -108,23 +91,6 @@ export function Skills() {
           description={`${totalSkills} dependencies resolved across ${skillCategories.length} namespaces.`}
           accent="lime"
         />
-
-        {/* Continuous React Bits LogoLoop Marquee */}
-        <div className="mb-10 overflow-hidden border-2 border-void-line bg-void-surface/90 py-4 shadow-brutal-sm backdrop-blur-md">
-          <LogoLoop
-            logos={marqueeItems}
-            speed={52}
-            direction="left"
-            logoHeight={36}
-            gap={14}
-            pauseOnHover={true}
-            fadeOut={true}
-            fadeOutWidth={0.12}
-            scaleOnHover={true}
-            draggable={true}
-            ariaLabel="Technologies and skills marquee"
-          />
-        </div>
 
         {/* Category Bento Grid */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
