@@ -170,6 +170,7 @@ export function Projects() {
                     style={{ backgroundImage: palette.stageGlow }}
                   >
                     <FolderFloat
+                      key={`${project.title}-${project.tech.join('|')}`}
                       items={project.tech}
                       label={`${shortTitle} Stack`}
                       sublabel={`${project.tech.length} techs • click folder`}
@@ -210,18 +211,6 @@ export function Projects() {
                         </li>
                       ))}
                     </ul>
-
-                    {/* Scannable Stack Footer Tags */}
-                    <div className="mt-5 flex flex-wrap gap-1.5 border-t border-void-line/15 pt-4">
-                      {project.tech.map((tech, i) => (
-                        <span
-                          key={i}
-                          className="border border-void-line/30 bg-void-raised px-2 py-0.5 font-mono text-[0.66rem] text-ink-muted"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
                   </div>
                 </SpotlightCard>
               </motion.div>
