@@ -1,10 +1,30 @@
-// TypeScript interfaces for portfolio data
+// TypeScript interfaces for portfolio data stored in Firebase Firestore
+
+export interface Metric {
+  value: string;
+  label: string;
+}
+
+export interface SectionCopy {
+  experienceDescription?: string;
+  projectsDescription?: string;
+  skillsDescription?: string;
+  awardsDescription?: string;
+}
 
 export interface Profile {
   name: string;
   title: string;
   description: string;
   resumeUrl: string;
+  taglineLead?: string;
+  taglineAccent?: string;
+  manifesto?: string;
+  manifestoHighlights?: string[];
+  manifestoSub?: string;
+  manifestoCloser?: string;
+  heroMetrics?: Metric[];
+  sectionCopy?: SectionCopy;
 }
 
 export interface Experience {
@@ -19,6 +39,8 @@ export interface Experience {
 export interface Project {
   title: string;
   description: string;
+  url?: string;
+  metrics?: Metric[];
   tech: string[];
   highlights: string[];
   icon: string;
@@ -48,6 +70,14 @@ export interface Achievement {
   organization: string;
   date: string;
   color: string;
+  order: number;
+}
+
+export interface WritingPost {
+  slug: string;
+  category: string;
+  title: string;
+  url: string;
   order: number;
 }
 

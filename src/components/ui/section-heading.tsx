@@ -1,87 +1,59 @@
-import { motion } from 'framer-motion'
-import ShinyText from '@/components/reactbits/ShinyText'
-import GradientText from '@/components/reactbits/GradientText'
+import { motion, useReducedMotion } from 'framer-motion'
 
 interface SectionHeadingProps {
-  index: string
-  eyebrow: string
+  index?: string
+  eyebrow?: string
   title: string
-  accentTitle?: string
+  italicAccent?: string
   description?: string
   align?: 'left' | 'center'
-  accent?: 'lime' | 'cyan' | 'pink'
-}
-
-const INDEX_STYLES = {
-  lime: 'bg-signal-lime text-void',
-  cyan: 'bg-signal-cyan text-void',
-  pink: 'bg-signal-pink text-void',
-}
-
-const GRADIENT_PALETTES = {
-  lime: ['#CCFF00', '#00F0FF', '#CCFF00'],
-  cyan: ['#00F0FF', '#CCFF00', '#00F0FF'],
-  pink: ['#FF2E9B', '#CCFF00', '#00F0FF', '#FF2E9B'],
 }
 
 export function SectionHeading({
   index,
   eyebrow,
   title,
-  accentTitle,
+  italicAccent,
   description,
   align = 'left',
-  accent = 'lime',
 }: SectionHeadingProps) {
-  const isCentered = align === 'center'
+  const reduced = useReducedMotion()
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={reduced ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={isCentered ? 'mx-auto mb-12 max-w-2xl text-center md:mb-14' : 'mb-12 max-w-2xl md:mb-14'}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+      className={align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-3xl'}
     >
-      <div
-        className={`mb-5 inline-flex items-center border-2 border-void-line bg-void-surface/95 shadow-brutal-sm ${
-          isCentered ? 'justify-center' : ''
-        }`}
-      >
-        <span
-          className={`px-2.5 py-1 font-mono text-xs font-bold tracking-wider ${INDEX_STYLES[accent]}`}
+      {(index || eyebrow) && (
+        <div
+          className={`mb-4 flex items-center gap-3 ${
+            align === 'center' ? 'justify-center' : ''
+          }`}
         >
-          {index}
-        </span>
-        <span className="px-3.5 py-1">
-          <ShinyText
-            text={eyebrow}
-            color="#B5AFA6"
-            shineColor="#F5F1E8"
-            speed={3}
-            className="font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em]"
-          />
-        </span>
-      </div>
+          {index && (
+            <span className="font-mono-meta text-[#52efd3]">[{index}]</span>
+          )}
+          <span className="h-px w-8 bg-white/15" aria-hidden="true" />
+          {eyebrow && (
+            <span className="font-mono-meta text-[#8e9aa4]">{eyebrow}</span>
+          )}
+        </div>
+      )}
 
-      <h2 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl md:text-5xl">
-        <span>{title}</span>
-        {accentTitle && (
-          <>
-            {' '}
-            <GradientText
-              colors={GRADIENT_PALETTES[accent]}
-              animationSpeed={5.5}
-              className="inline font-display font-bold"
-            >
-              {accentTitle}
-            </GradientText>
-          </>
+      <h2 className="text-[clamp(2.25rem,5.2vw,4.5rem)] font-medium leading-[0.98] tracking-[-0.04em] text-[#f2f5f6]">
+        {title}{' '}
+        {italicAccent && (
+          <em className="font-serif-accent font-normal text-[#96a6b0]">
+            {italicAccent}
+          </em>
         )}
       </h2>
 
       {description && (
-        <p className="mt-4 font-mono text-sm leading-relaxed text-ink-muted md:text-base">
+        <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-[#96a3ad] md:text-[17px]">
           {description}
         </p>
       )}

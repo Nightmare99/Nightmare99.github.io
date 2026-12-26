@@ -1,159 +1,76 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { GraduationCap, Calendar, Building2 } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { GraduationCap } from 'lucide-react'
 import { SectionHeading } from '@/components/ui/section-heading'
-import BorderGlow from '@/components/reactbits/BorderGlow'
-import Counter from '@/components/reactbits/Counter'
-import GlareHover from '@/components/reactbits/GlareHover'
 import { getEducation } from '@/services/portfolioService'
-import type { Education as EducationType } from '@/types/portfolio'
-
-const fallbackEducation: EducationType[] = [
-  {
-    degree: 'Master of Technology',
-    field: 'Software Engineering',
-    institution: 'BITS Pilani, IND',
-    period: 'July 2022 – May 2024',
-    cgpa: '8.40',
-    order: 1,
-  },
-  {
-    degree: 'Bachelor of Technology',
-    field: 'Computer Science and Engineering',
-    institution: 'Vellore Institute of Technology, IND',
-    period: 'July 2017 – May 2021',
-    cgpa: '9.13',
-    order: 2,
-  },
-]
+import { usePortfolioData } from '@/hooks/usePortfolioData'
+import { fallbackEducation } from '@/data/fallbacks'
 
 export function Education() {
-  const [education, setEducation] = useState<EducationType[]>(fallbackEducation)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await getEducation()
-        if (data && data.length > 0) setEducation(data)
-      } catch (error) {
-        console.error('Failed to fetch education:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
-  }, [])
+  const education = usePortfolioData(getEducation, fallbackEducation)
+  const reduced = useReducedMotion()
 
   return (
-    <section id="education" className="relative py-24 md:py-28 lg:py-32">
-      <div className="container mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+    <section
+      id="education"
+      className="relative z-10 border-b border-white/[0.09] py-20 sm:py-28 lg:py-36"
+    >
+      <div className="container-map">
         <SectionHeading
           index="04"
-          eyebrow={loading ? 'syncing /build-log' : '/build-log'}
-          title="Build"
-          accentTitle="log"
-          description="Postgraduate and undergraduate credentials — every build passed."
-          accent="cyan"
+          eyebrow="Academic Foundation"
+          title="Formal"
+          italicAccent="education"
         />
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
-          {education.map((edu, index) => {
-            const numericCgpa = Number.parseFloat(edu.cgpa)
-            const isValidNumber = !Number.isNaN(numericCgpa)
-            const isFirst = index === 0
-
-            return (
-              <motion.div
-                key={`${edu.institution}-${index}`}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="h-full"
-              >
-                <BorderGlow
-                  backgroundColor="rgba(21, 21, 24, 0.9)"
-                  colors={
-                    isFirst
-                      ? ['#00F0FF', '#CCFF00', '#FF2E9B']
-                      : ['#CCFF00', '#FF2E9B', '#00F0FF']
-                  }
-                  glowColor={isFirst ? '184 100 50' : '72 100 50'}
-                  borderRadius={2}
-                  glowRadius={26}
-                  glowIntensity={0.65}
-                  className="h-full !border-2 !border-void-line shadow-brutal backdrop-blur-xl"
-                >
-                  <div className="flex h-full flex-col justify-between p-6 md:p-8">
-                    <div>
-                      <div className="mb-6 flex items-start justify-between gap-4">
-                        <div
-                          className={`flex h-11 w-11 items-center justify-center border-2 border-void-line text-void ${
-                            isFirst ? 'bg-signal-cyan' : 'bg-signal-lime'
-                          }`}
-                        >
-                          <GraduationCap className="h-5 w-5" />
-                        </div>
-
-                        <GlareHover
-                          width="auto"
-                          height="auto"
-                          background="#1C1C20"
-                          borderRadius="2px"
-                          borderColor="#F5F1E8"
-                          glareColor={isFirst ? '#00F0FF' : '#CCFF00'}
-                          glareOpacity={0.4}
-                          className="!border-2 px-4 py-2 shadow-brutal-sm"
-                        >
-                          <div className="flex flex-col items-end">
-                            <span className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-ink-faint">
-                              CGPA
-                            </span>
-                            {isValidNumber ? (
-                              <Counter
-                                value={numericCgpa}
-                                decimals={2}
-                                fontSize="1.45rem"
-                                fontWeight={700}
-                                textColor={isFirst ? '#00F0FF' : '#CCFF00'}
-                                className="font-mono"
-                              />
-                            ) : (
-                              <span className="font-mono text-xl font-bold text-signal-cyan">
-                                {edu.cgpa}
-                              </span>
-                            )}
-                          </div>
-                        </GlareHover>
-                      </div>
-
-                      <div className="mb-1 flex items-center gap-2 font-mono text-[0.7rem] font-semibold uppercase text-signal-cyan">
-                        <span className="status-blip text-signal-cyan" />
-                        build passed
-                      </div>
-
-                      <h3 className="mt-2 font-display text-xl font-bold text-ink md:text-2xl">
-                        {edu.degree}
-                      </h3>
-                      <p className="mt-1.5 font-mono text-sm text-ink-muted">{edu.field}</p>
-                    </div>
-
-                    <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t-2 border-void-line/20 pt-5 font-mono text-xs text-ink-muted">
-                      <span className="inline-flex items-center gap-1.5 text-ink">
-                        <Building2 className="h-3.5 w-3.5 text-signal-lime" />
-                        {edu.institution}
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-signal-cyan" />
-                        {edu.period}
-                      </span>
-                    </div>
+        <div className="mt-12 grid grid-cols-1 gap-6 sm:mt-16 md:grid-cols-2">
+          {education.map((entry, idx) => (
+            <motion.article
+              key={entry.institution}
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="map-panel flex flex-col justify-between p-6 transition-colors duration-200 hover:border-white/[0.2] sm:p-8"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-mono-meta text-[#52efd3]">
+                    {entry.period}
+                  </span>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#52efd3]/25 bg-[#52efd3]/10">
+                    <GraduationCap
+                      className="h-5 w-5 text-[#52efd3]"
+                      aria-hidden="true"
+                    />
                   </div>
-                </BorderGlow>
-              </motion.div>
-            )
-          })}
+                </div>
+
+                <h3 className="mt-6 text-[clamp(1.45rem,2.4vw,2rem)] font-medium leading-[1.1] tracking-[-0.03em] text-[#f2f5f6]">
+                  {entry.degree}
+                </h3>
+                <p className="mt-1.5 font-serif-accent text-[clamp(1.15rem,1.8vw,1.45rem)] text-[#a8b8c2]">
+                  {entry.field}
+                </p>
+                <p className="mt-3 text-[15px] text-[#8d9ba5]">
+                  {entry.institution}
+                </p>
+              </div>
+
+              {entry.cgpa && (
+                <div className="mt-8 flex items-baseline justify-between border-t border-white/[0.09] pt-5">
+                  <span className="font-mono-meta text-white/45">
+                    Cumulative GPA
+                  </span>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="tabular-nums text-[28px] font-semibold leading-none tracking-[-0.03em] text-[#f2f5f6]">
+                      {entry.cgpa}
+                    </span>
+                    <span className="font-mono-meta text-[#52efd3]">/ 10</span>
+                  </div>
+                </div>
+              )}
+            </motion.article>
+          ))}
         </div>
       </div>
     </section>

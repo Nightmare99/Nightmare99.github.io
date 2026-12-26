@@ -1,162 +1,189 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
-import Magnet from '@/components/reactbits/Magnet'
-import { useScrollStore, type SectionId } from '@/lib/scrollStore'
-import { cn } from '@/lib/utils'
+import { SECTION_ORDER, useScrollStore, type SectionId } from '@/lib/scrollStore'
 
-const navItems: { id: SectionId; label: string; route: string }[] = [
-  { id: 'home', label: 'Home', route: '/' },
-  { id: 'experience', label: 'Experience', route: '/experience' },
-  { id: 'projects', label: 'Projects', route: '/projects' },
-  { id: 'skills', label: 'Skills', route: '/skills' },
-  { id: 'education', label: 'Education', route: '/education' },
-  { id: 'achievements', label: 'Awards', route: '/achievements' },
-  { id: 'contact', label: 'Contact', route: '/contact' },
-]
+const NAV_LABELS: Record<SectionId, string> = {
+  home: 'Home',
+  experience: 'Experience',
+  projects: 'Projects',
+  skills: 'Skills',
+  education: 'Education',
+  achievements: 'Awards',
+  contact: 'Contact',
+}
 
 export function Navbar() {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const activeSection = useScrollStore((s) => s.activeSection)
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const active = useScrollStore((s) => s.activeSection)
+  const reduced = useReducedMotion()
 
-  const scrollToSection = (id: SectionId) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-    setIsMobileMenuOpen(false)
-  }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 32)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', open)
+    return () => document.body.classList.remove('menu-open')
+  }, [open])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && open) {
+        setOpen(false)
+        toggleRef.current?.focus()
+      }
+    }
+    const onResize = () => {
+      if (window.innerWidth >= 1024 && open) setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [open])
 
   return (
     <>
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-8">
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          scrolled ? 'py-3' : 'py-5'
+        }`}
+      >
         <nav
-          aria-label="Primary navigation"
-          className="pointer-events-auto mx-auto flex max-w-6xl items-stretch justify-between border-2 border-void-line bg-void-surface/95 shadow-brutal-sm backdrop-blur-xl"
+          aria-label="Primary"
+          className="container-map flex items-center justify-between gap-4"
         >
-          {/* Left: Perfectly aligned square brutalist VK logo + wordmark */}
-          <button
-            type="button"
-            onClick={() => scrollToSection('home')}
-            className="group flex items-center gap-3 border-r-2 border-void-line px-3.5 py-2.5 text-left transition-colors hover:bg-void-raised focus-visible:outline-none"
-            aria-label="Back to top"
+          {/* Left: Monogram mark */}
+          <a
+            href="#home"
+            aria-label="Vishal Kumar — Home"
+            onClick={() => setOpen(false)}
+            className="liquid-glass pressable grid h-11 w-11 place-items-center rounded-full"
           >
-            <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center border-2 border-void-line bg-signal-lime font-mono text-xs font-extrabold leading-none tracking-tight text-void transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5">
-              VK
-            </span>
-            <span className="hidden font-mono text-xs font-bold tracking-tight text-ink sm:inline">
-              vishal.kumar
-            </span>
-          </button>
+            <img src="/favicon.svg" alt="" width="24" height="18" className="h-[17px] w-auto" />
+          </a>
 
-          {/* Center: Desktop sharp neo-brutalist nav segments */}
-          <div className="hidden flex-1 items-stretch justify-center lg:flex">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id
+          {/* Center: Liquid-glass floating pill nav (desktop) */}
+          <div className="liquid-glass hidden items-center gap-0.5 rounded-full p-1.5 lg:flex">
+            {SECTION_ORDER.map((id) => {
+              const isActive = active === id
               return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    'relative flex items-center justify-center px-3.5 font-mono text-xs font-semibold tracking-tight transition-colors xl:px-4',
-                    isActive
-                      ? 'text-void'
-                      : 'text-ink-muted hover:bg-void-raised/80 hover:text-ink'
-                  )}
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`relative rounded-full px-3.5 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors duration-200 xl:px-4 ${
+                    isActive ? 'text-[#f2f5f6]' : 'text-[#9aa7b0] hover:text-[#f2f5f6]'
+                  }`}
                 >
                   {isActive && (
                     <motion.span
-                      layoutId="brutal-nav-active"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-y-0 inset-x-0 z-0 bg-signal-lime"
+                      layoutId="activeNavPill"
+                      className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-white/[0.11]"
+                      transition={
+                        reduced
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 420, damping: 34 }
+                      }
                     />
                   )}
-                  <span className="relative z-10">{item.label}</span>
-                </button>
+                  <span className="relative z-10 whitespace-nowrap">{NAV_LABELS[id]}</span>
+                </a>
               )
             })}
           </div>
 
-          {/* Right: Blog CTA + Mobile Menu Toggle */}
-          <div className="flex items-stretch">
-            <div className="hidden border-l-2 border-void-line bg-void-raised sm:flex sm:items-stretch">
-              <Magnet
-                padding={24}
-                magnetStrength={3.5}
-                scale={1.01}
-                style={{ display: 'flex' }}
-                wrapperClassName="h-full items-stretch"
-                innerClassName="flex h-full items-stretch"
-              >
-                <a
-                  href="https://nightmare99.github.io/blog/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-full items-center gap-1.5 bg-void-raised px-4 font-mono text-xs font-bold leading-none text-ink transition-colors hover:bg-signal-cyan hover:text-void"
-                >
-                  <span>blog</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </Magnet>
-            </div>
+          {/* Right: Blog CTA + Mobile burger */}
+          <div className="flex items-center gap-2.5">
+            <a
+              href="https://nightmare99.github.io/blog/"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-ghost group !min-h-[42px] !px-4 !text-[13px]"
+            >
+              <span>Blog</span>
+              <ArrowUpRight
+                size={15}
+                aria-hidden="true"
+                className="text-[#52efd3] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
 
             <button
+              ref={toggleRef}
               type="button"
-              onClick={() => setIsMobileMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              aria-expanded={isMobileMenuOpen}
-              className="flex items-center justify-center border-l-2 border-void-line bg-void-raised px-3.5 text-ink transition-colors hover:bg-signal-lime hover:text-void lg:hidden"
+              aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={open}
+              aria-controls="mobile-nav-drawer"
+              onClick={() => setOpen((v) => !v)}
+              className="liquid-glass pressable grid h-11 w-11 place-items-center rounded-full text-[#f2f5f6] lg:hidden"
             >
-              {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {open ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
         </nav>
       </header>
 
-      {/* Mobile Neo-Brutalist Dropdown Menu */}
+      {/* Mobile full-screen frosted navigation drawer */}
       <AnimatePresence>
-        {isMobileMenuOpen && (
+        {open && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-x-4 top-[4.5rem] z-40 border-2 border-void-line bg-void-surface/95 shadow-brutal backdrop-blur-xl md:inset-x-8 lg:hidden"
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#050709]/92 px-6 pb-10 pt-28 backdrop-blur-2xl lg:hidden"
+            data-lenis-prevent
           >
-            <div className="divide-y divide-void-line/20">
-              {navItems.map((item, idx) => {
-                const isActive = activeSection === item.id
+            <div className="flex flex-col gap-1">
+              {SECTION_ORDER.map((id, idx) => {
+                const isActive = active === id
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => scrollToSection(item.id)}
-                    className={cn(
-                      'flex w-full items-center justify-between px-4 py-3 text-left font-mono text-xs font-semibold transition-colors',
-                      isActive
-                        ? 'bg-signal-lime text-void'
-                        : 'text-ink-muted hover:bg-void-raised hover:text-ink'
-                    )}
+                  <motion.a
+                    key={id}
+                    href={`#${id}`}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={() => setOpen(false)}
+                    initial={reduced ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.28,
+                      delay: reduced ? 0 : idx * 0.035,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className={`flex min-h-[54px] items-center justify-between border-b border-white/[0.08] text-[26px] font-medium tracking-[-0.03em] transition-colors ${
+                      isActive ? 'text-[#52efd3]' : 'text-[#f2f5f6]'
+                    }`}
                   >
-                    <span className="flex items-center gap-3">
-                      <span className={isActive ? 'text-void/70' : 'text-ink-faint'}>
-                        {String(idx).padStart(2, '0')}
-                      </span>
-                      <span>{item.label}</span>
+                    <span>{NAV_LABELS[id]}</span>
+                    <span className="font-mono-meta text-white/35">
+                      0{idx + 1}
                     </span>
-                    <span className={isActive ? 'text-void/70' : 'text-ink-faint'}>
-                      {item.route}
-                    </span>
-                  </button>
+                  </motion.a>
                 )
               })}
+            </div>
+
+            <div className="flex items-center justify-between pt-6 text-sm text-[#8d99a3]">
+              <span>Chennai, India</span>
               <a
-                href="https://nightmare99.github.io/blog/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-between bg-void-raised px-4 py-3 font-mono text-xs font-bold text-signal-cyan sm:hidden"
+                href="mailto:vishal.s.kumar99@gmail.com"
+                onClick={() => setOpen(false)}
+                className="text-[#52efd3]"
               >
-                <span>blog</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
+                vishal.s.kumar99@gmail.com
               </a>
             </div>
           </motion.div>

@@ -1,4 +1,5 @@
 import {
+  Bot,
   Code,
   Layers,
   Database,
@@ -34,6 +35,8 @@ import {
 
 // Map icon strings to Lucide React components
 const iconMap: Record<string, LucideIcon> = {
+  Bot,
+  bot: Bot,
   Code,
   Layers,
   Database,

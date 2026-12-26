@@ -1,253 +1,181 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { ArrowUpRight, Mail } from 'lucide-react'
-import { SectionHeading } from '@/components/ui/section-heading'
-import BorderGlow from '@/components/reactbits/BorderGlow'
-import SpotlightCard from '@/components/reactbits/SpotlightCard'
-import GlareHover from '@/components/reactbits/GlareHover'
-import SpecularButton from '@/components/reactbits/SpecularButton'
-import Magnet from '@/components/reactbits/Magnet'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUp, ArrowUpRight, Check, Copy } from 'lucide-react'
 import { getContact } from '@/services/portfolioService'
+import { usePortfolioData } from '@/hooks/usePortfolioData'
+import { fallbackContact } from '@/data/fallbacks'
 import { getIcon } from '@/lib/iconMap'
-import type { ContactInfo as ContactInfoType, SocialLink as SocialLinkType } from '@/types/portfolio'
-
-const fallbackContactInfo: ContactInfoType[] = [
-  {
-    icon: 'Mail',
-    label: 'Email',
-    value: 'vishal.s.kumar99@gmail.com',
-    href: 'mailto:vishal.s.kumar99@gmail.com',
-  },
-  {
-    icon: 'Phone',
-    label: 'Phone',
-    value: '+91 9840476167',
-    href: 'tel:+919840476167',
-  },
-  {
-    icon: 'MapPin',
-    label: 'Location',
-    value: 'Chennai, India',
-    href: null,
-  },
-]
-
-const fallbackSocialLinks: SocialLinkType[] = [
-  {
-    icon: 'Github',
-    label: 'GitHub',
-    href: 'https://github.com/nightmare99',
-  },
-  {
-    icon: 'Linkedin',
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/mnq-/',
-  },
-]
-
-const SOCIAL_STYLES = [
-  {
-    accentBg: 'bg-signal-lime text-void',
-    glare: '#CCFF00',
-    hoverShadow: 'hover:shadow-[6px_6px_0_0_#CCFF00]',
-  },
-  {
-    accentBg: 'bg-signal-cyan text-void',
-    glare: '#00F0FF',
-    hoverShadow: 'hover:shadow-[6px_6px_0_0_#00F0FF]',
-  },
-  {
-    accentBg: 'bg-signal-pink text-void',
-    glare: '#FF2E9B',
-    hoverShadow: 'hover:shadow-[6px_6px_0_0_#FF2E9B]',
-  },
-]
-const INFO_ACCENTS = [
-  { spotlight: '#CCFF00', iconBg: 'bg-signal-lime text-void' },
-  { spotlight: '#00F0FF', iconBg: 'bg-signal-cyan text-void' },
-  { spotlight: '#FF2E9B', iconBg: 'bg-signal-pink text-void' },
-]
+import { HERO_WAVE_VIDEO_URL } from './Hero'
 
 export function Contact() {
-  const [contactInfo, setContactInfo] = useState<ContactInfoType[]>(fallbackContactInfo)
-  const [socialLinks, setSocialLinks] = useState<SocialLinkType[]>(fallbackSocialLinks)
-  const [loading, setLoading] = useState(true)
+  const contact = usePortfolioData(getContact, fallbackContact)
+  const [copied, setCopied] = useState(false)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  const info = contact.contactInfo?.length ? contact.contactInfo : fallbackContact.contactInfo
+  const socials = contact.socialLinks?.length ? contact.socialLinks : fallbackContact.socialLinks
+  const email = info.find((item) => item.href?.startsWith('mailto:')) ?? fallbackContact.contactInfo[0]
 
   useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await getContact()
-        if (data) {
-          if (data.contactInfo?.length > 0) setContactInfo(data.contactInfo)
-          if (data.socialLinks?.length > 0) setSocialLinks(data.socialLinks)
-        }
-      } catch (error) {
-        console.error('Failed to fetch contact:', error)
-      } finally {
-        setLoading(false)
-      }
+    const v = videoRef.current
+    if (!v) return
+    v.muted = true
+    v.playsInline = true
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.pause()
+      return
     }
-    fetchData()
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) v.play().catch(() => {})
+        else v.pause()
+      },
+      { threshold: 0.05 }
+    )
+    observer.observe(v)
+    return () => observer.disconnect()
   }, [])
 
-  const emailItem = contactInfo.find((item) => item.href?.startsWith('mailto:'))
-  const primaryMailHref = emailItem?.href || 'mailto:vishal.s.kumar99@gmail.com'
+  function handleCopy() {
+    if (!navigator.clipboard) return
+    navigator.clipboard.writeText(email.value).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    })
+  }
 
   return (
-    <section id="contact" className="relative pb-20 pt-24 md:pb-24 md:pt-28 lg:pt-32">
-      <div className="container mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        <SectionHeading
-          index="06"
-          eyebrow={loading ? 'opening /contact' : '/contact'}
-          title="Open a"
-          accentTitle="connection"
-          description="Reaching out initiates a handshake — I usually respond within a day."
-          align="center"
-          accent="lime"
+    <section
+      id="contact"
+      className="relative z-10 overflow-hidden bg-[#050709] pt-24 sm:pt-32 lg:pt-40"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <video
+          ref={videoRef}
+          src={HERO_WAVE_VIDEO_URL}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          className="h-full w-full -scale-y-100 object-cover opacity-[0.42] contrast-110"
         />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050709] via-[#050709]/55 to-[#050709]/82" />
+      </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto max-w-4xl"
-        >
-          <BorderGlow
-            backgroundColor="rgba(21, 21, 24, 0.92)"
-            colors={['#CCFF00', '#00F0FF', '#FF2E9B']}
-            glowColor="72 100 50"
-            borderRadius={2}
-            glowRadius={32}
-            glowIntensity={0.72}
-            animated={true}
-            className="!border-2 !border-void-line shadow-brutal backdrop-blur-xl"
+      <div className="container-map relative z-10">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="font-mono-meta text-[#52efd3]">[07]</span>
+          <span className="h-px w-8 bg-white/15" aria-hidden="true" />
+          <span className="font-mono-meta text-[#8e9aa4]">Direct Line</span>
+        </div>
+
+        <h2 className="text-[clamp(2.8rem,8.5vw,7.5rem)] font-semibold leading-[0.94] tracking-[-0.045em] text-[#f2f5f6]">
+          Let&apos;s{' '}
+          <em className="font-serif-accent font-normal text-[#52efd3]">build</em>{' '}
+          something lasting.
+        </h2>
+
+        <div className="mt-10 flex flex-wrap items-center gap-4 sm:mt-12">
+          <a
+            href={email.href ?? undefined}
+            className="group inline-flex max-w-full items-center gap-3 text-[clamp(1.15rem,3.4vw,3.1rem)] font-medium tracking-[-0.03em] text-[#f2f5f6] transition-colors hover:text-[#52efd3]"
           >
-            {/* Brutalist Top Status Strip */}
-            <div className="flex items-center justify-between border-b-2 border-void-line bg-void-raised px-5 py-3 font-mono text-xs">
-              <span className="font-bold text-ink">POST /contact</span>
-              <span className="inline-flex items-center gap-2 text-signal-cyan">
-                <span className="status-blip text-signal-cyan" />
-                {loading ? '202 fetching' : '101 Switching Protocols'}
-              </span>
-            </div>
+            <span className="break-all sm:break-normal">{email.value}</span>
+            <ArrowUpRight
+              aria-hidden="true"
+              className="h-[0.9em] w-[0.9em] shrink-0 text-[#52efd3] transition-transform duration-200 group-hover:-translate-y-1 group-hover:translate-x-1"
+            />
+          </a>
 
-            <div className="p-6 md:p-10">
-              {/* Contact Channels Grid */}
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                {contactInfo.map((info, index) => {
-                  const Icon = getIcon(info.icon)
-                  const accent = INFO_ACCENTS[index % INFO_ACCENTS.length]
-                  const inner = (
-                    <SpotlightCard
-                      spotlightColor={accent.spotlight}
-                      intensity={0.18}
-                      spotlightSize={200}
-                      borderGlow={0.55}
-                      className="brutal-panel-hover flex h-full flex-col items-center justify-center !rounded-[2px] !border-2 !border-void-line !bg-void-raised/90 !px-4 !py-6 text-center shadow-brutal-sm"
-                    >
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center border-2 border-void-line ${accent.iconBg}`}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <span className="mt-3 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-                        {info.label}
-                      </span>
-                      <span className="mt-1.5 w-full truncate font-mono text-xs font-medium text-ink">
-                        {info.value}
-                      </span>
-                    </SpotlightCard>
-                  )
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="btn-ghost !min-h-[42px] !px-4 !text-[13px]"
+          >
+            {copied ? (
+              <>
+                <Check size={15} className="text-[#52efd3]" aria-hidden="true" />
+                <span className="text-[#52efd3]">Copied</span>
+              </>
+            ) : (
+              <>
+                <Copy size={15} aria-hidden="true" />
+                <span>Copy email</span>
+              </>
+            )}
+          </button>
+        </div>
 
-                  return info.href ? (
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-[15px] text-[#98a6b0]">
+          {info
+            .filter((item) => item !== email)
+            .map((item) => {
+              const Icon = getIcon(item.icon)
+              return (
+                <span key={item.label} className="inline-flex items-center gap-2.5">
+                  <Icon size={16} className="text-[#52efd3]" aria-hidden="true" />
+                  {item.href ? (
                     <a
-                      key={`${info.label}-${index}`}
-                      href={info.href}
-                      className="block h-full no-underline"
+                      href={item.href}
+                      className="transition-colors hover:text-[#f2f5f6]"
                     >
-                      {inner}
+                      {item.value}
                     </a>
                   ) : (
-                    <div key={`${info.label}-${index}`} className="h-full">
-                      {inner}
-                    </div>
-                  )
-                })}
-              </div>
+                    <span>{item.value}</span>
+                  )}
+                </span>
+              )
+            })}
+        </div>
 
-              {/* Neo-Brutalist Social Links & Primary CTA */}
-              <div className="mt-10 flex flex-col items-center gap-8 border-t-2 border-void-line/25 pt-9">
-                <div className="flex flex-wrap items-center justify-center gap-4">
-                  {socialLinks.map((link, idx) => {
-                    const Icon = getIcon(link.icon)
-                    const style = SOCIAL_STYLES[idx % SOCIAL_STYLES.length]
-                    return (
-                      <Magnet key={`${link.label}-${idx}`} padding={26} magnetStrength={3.2} scale={1.02}>
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="block no-underline"
-                        >
-                          <GlareHover
-                            width="auto"
-                            height="auto"
-                            background="#1C1C20"
-                            borderRadius="2px"
-                            borderColor="#F5F1E8"
-                            glareColor={style.glare}
-                            glareOpacity={0.38}
-                            className={`!border-2 shadow-brutal-sm transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 ${style.hoverShadow}`}
-                          >
-                            <span className="flex items-center">
-                              <span
-                                className={`flex h-10 w-10 items-center justify-center border-r-2 border-void-line ${style.accentBg}`}
-                              >
-                                <Icon className="h-4 w-4" />
-                              </span>
-                              <span className="flex items-center gap-2 px-4 font-mono text-xs font-bold text-ink">
-                                <span>{link.label}</span>
-                                <ArrowUpRight className="h-3.5 w-3.5 text-ink-faint" />
-                              </span>
-                            </span>
-                          </GlareHover>
-                        </a>
-                      </Magnet>
-                    )
-                  })}
-                </div>
+        <footer className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.1] py-7 text-[14px] text-[#8d9ba5] sm:mt-28">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <span>© {new Date().getFullYear()} Vishal Kumar</span>
+            {socials.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex min-h-[44px] items-center gap-1.5 text-[#c7d2d9] transition-colors hover:text-[#52efd3]"
+              >
+                <span>{link.label}</span>
+                <ArrowUpRight
+                  size={14}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+            ))}
+            <a
+              href="https://nightmare99.github.io/blog/"
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex min-h-[44px] items-center gap-1.5 text-[#c7d2d9] transition-colors hover:text-[#52efd3]"
+            >
+              <span>Blog</span>
+              <ArrowUpRight
+                size={14}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
+          </div>
 
-                <Magnet padding={40} magnetStrength={2.8} scale={1.03}>
-                  <SpecularButton
-                    size="lg"
-                    radius={2}
-                    tint="#CCFF00"
-                    tintOpacity={0.96}
-                    blur={10}
-                    textColor="#0E0E10"
-                    lineColor="#00F0FF"
-                    baseColor="#CCFF00"
-                    intensity={1.15}
-                    glow={0.6}
-                    onClick={() => {
-                      window.location.href = primaryMailHref
-                    }}
-                    className="border-2 border-void-line font-mono text-sm font-bold shadow-brutal"
-                  >
-                    <Mail className="h-4 w-4" />
-                    <span>send email</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </SpecularButton>
-                </Magnet>
-              </div>
-            </div>
-          </BorderGlow>
-        </motion.div>
-
-        <footer className="mx-auto mt-16 flex max-w-4xl flex-col items-center justify-between gap-2 border-t-2 border-void-line/20 pt-8 text-center font-mono text-xs text-ink-faint sm:flex-row">
-          <p>© {new Date().getFullYear()} Vishal Kumar — connection closed gracefully.</p>
-          <p className="text-ink-muted">React · TypeScript · Firebase · React Bits</p>
+          <a
+            href="#home"
+            className="pressable group inline-flex min-h-[44px] items-center gap-2 text-[#c7d2d9] transition-colors hover:text-[#52efd3]"
+          >
+            <span>Back to top</span>
+            <ArrowUp
+              size={15}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover:-translate-y-0.5"
+            />
+          </a>
         </footer>
       </div>
     </section>

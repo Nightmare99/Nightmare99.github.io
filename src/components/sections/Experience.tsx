@@ -1,205 +1,135 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
-import { Briefcase, Calendar, MapPin } from 'lucide-react'
+import { useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { Plus } from 'lucide-react'
 import { SectionHeading } from '@/components/ui/section-heading'
-import BorderGlow from '@/components/reactbits/BorderGlow'
-import SpotlightCard from '@/components/reactbits/SpotlightCard'
-import { getExperiences } from '@/services/portfolioService'
+import { getExperiences, getProfile } from '@/services/portfolioService'
 import { parsePeriod, formatDuration } from '@/lib/period'
-import type { Experience as ExperienceType } from '@/types/portfolio'
-
-// Fallback data in case Firestore is unavailable
-const fallbackExperiences: ExperienceType[] = [
-  {
-    title: 'Software Engineer 3',
-    company: 'Walmart Global Tech',
-    location: 'Chennai, IND',
-    period: 'Feb 2025 – Present',
-    achievements: [
-      'Developed a full-stack web application Prudence to detect insurance claim frauds using AI Agents (Pydantic AI), improving detection speed by 60%',
-      'Built a web-based report generation tool RAP to create insightful dashboards with AI chatbot support, used by 1000+ internal users',
-      'Wrote Functional and E2E tests using Playwright, achieving 75% overall test coverage',
-    ],
-    order: 1,
-  },
-  {
-    title: 'Mid-level Software Engineer',
-    company: 'NielsenIQ',
-    location: 'Chennai, IND',
-    period: 'Jan 2021 – Jan 2025',
-    achievements: [
-      'Minerva Engine – Developed a multi-AI capable web framework (REST API) to integrate GenAI experiences with OGRDS search apps using Java and FastAPI (Python)',
-      'OmniSearch – Built a full-stack internal search platform using Angular + Spring Boot, improving operations performance by 75%',
-      'Led redesign of RD Cross Coding UI using Angular, MongoDB, and Java',
-      'Authored JUnit tests to help achieve 75% coverage in legacy systems',
-      'Resolved log4j vulnerabilities, ensuring 100% compliance with updated security standards',
-      'Migrated internal DB from Couchbase → MongoDB, cutting cloud costs by 10%',
-    ],
-    order: 2,
-  },
-]
-
-const BAR_COLORS = ['bg-signal-cyan', 'bg-signal-pink', 'bg-signal-lime']
+import { usePortfolioData } from '@/hooks/usePortfolioData'
+import { fallbackExperiences, fallbackProfile } from '@/data/fallbacks'
 
 export function Experience() {
-  const [experiences, setExperiences] = useState<ExperienceType[]>(fallbackExperiences)
-  const [loading, setLoading] = useState(true)
+  const experiences = usePortfolioData(getExperiences, fallbackExperiences)
+  const profile = usePortfolioData(getProfile, fallbackProfile)
+  const [openIndex, setOpenIndex] = useState<number>(0)
+  const reduced = useReducedMotion()
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await getExperiences()
-        if (data && data.length > 0) setExperiences(data)
-      } catch (error) {
-        console.error('Failed to fetch experiences:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
-  }, [])
-
-  const parsed = experiences.map((exp) => parsePeriod(exp.period))
-  const maxMonths = Math.max(...parsed.map((p) => p.months), 1)
+  const description =
+    profile.sectionCopy?.experienceDescription ??
+    fallbackProfile.sectionCopy?.experienceDescription
 
   return (
-    <section id="experience" className="relative py-24 md:py-28 lg:py-32">
-      <div className="container mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+    <section
+      id="experience"
+      className="relative z-10 border-b border-white/[0.09] py-20 sm:py-28 lg:py-36"
+    >
+      <div className="container-map">
         <SectionHeading
           index="01"
-          eyebrow={loading ? 'syncing /experience' : '/experience'}
-          title="Runtime"
-          accentTitle="history"
-          description="Production systems, AI agent platforms, and enterprise full-stack engineering."
-          accent="cyan"
+          eyebrow="Career Trace"
+          title="Engineering"
+          italicAccent="experience"
+          description={description}
         />
 
-        <div className="relative space-y-8 pl-0 md:pl-10">
-          {/* Neo-brutalist vertical spine (centered at x = 16px) */}
-          <div
-            aria-hidden="true"
-            className="absolute bottom-8 left-4 top-[58px] hidden w-0.5 -translate-x-1/2 bg-void-line/35 md:block"
-          />
-
-          {experiences.map((exp, index) => {
-            const { months, isPresent } = parsed[index]
-            const widthPct = Math.max(12, (months / maxMonths) * 100)
-            const barColor = BAR_COLORS[index % BAR_COLORS.length]
-
-            const cardBody = (
-              <div className="p-6 md:p-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`mt-0.5 flex h-11 w-11 flex-shrink-0 items-center justify-center border-2 border-void-line text-void ${
-                        isPresent ? 'bg-signal-cyan' : 'bg-signal-pink'
-                      }`}
-                    >
-                      <Briefcase className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="font-display text-xl font-bold text-ink md:text-2xl">
-                          {exp.title}
-                        </h3>
-                        {isPresent && (
-                          <span className="inline-flex items-center gap-2 border-2 border-void-line bg-signal-lime px-2.5 py-0.5 font-mono text-[0.68rem] font-bold uppercase text-void">
-                            <span className="h-1.5 w-1.5 bg-void" />
-                            live
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 font-mono text-sm font-semibold text-signal-cyan">
-                        {exp.company}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted md:justify-end">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-ink-faint" />
-                      {exp.location}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 border border-void-line/40 bg-void-raised px-3 py-1 text-ink">
-                      <Calendar className="h-3 w-3 text-signal-lime" />
-                      {exp.period}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Brutalist waterfall duration bar */}
-                <div className="my-6 flex items-center gap-4">
-                  <div className="h-3 flex-1 overflow-hidden border-2 border-void-line bg-void-deep">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${widthPct}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.9, delay: index * 0.1 + 0.15, ease: 'easeOut' }}
-                      className={`h-full ${barColor}`}
-                    />
-                  </div>
-                  <span className="whitespace-nowrap font-mono text-xs text-ink-muted">
-                    {formatDuration(months)}
-                    {isPresent && <span className="ml-1.5 font-semibold text-signal-cyan">● live</span>}
-                  </span>
-                </div>
-
-                {/* Achievements */}
-                <ul className="space-y-3">
-                  {exp.achievements.map((achievement, i) => (
-                    <li
-                      key={i}
-                      className="flex gap-3 text-sm leading-relaxed text-ink-muted md:text-[0.95rem]"
-                    >
-                      <span className="mt-0.5 font-mono font-bold text-signal-lime">›</span>
-                      <span>{achievement}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
+        <div className="mt-12 border-t border-white/[0.11] sm:mt-16">
+          {experiences.map((job, idx) => {
+            const { months, isPresent } = parsePeriod(job.period)
+            const isOpen = openIndex === idx
+            const panelId = `experience-panel-${idx}`
 
             return (
-              <motion.div
-                key={`${exp.company}-${index}`}
-                initial={{ opacity: 0, y: 24 }}
+              <motion.article
+                key={`${job.company}-${job.period}`}
+                initial={reduced ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-70px' }}
-                transition={{ duration: 0.55, delay: index * 0.08 }}
-                className="relative"
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                className="border-b border-white/[0.11]"
               >
-                {/* Square brutalist timeline node (centered at x = 16px, aligned with Briefcase icon) */}
-                <span
-                  aria-hidden="true"
-                  className={`absolute -left-6 top-[48px] z-10 hidden h-5 w-5 -translate-x-1/2 items-center justify-center border-2 border-void-line md:flex ${
-                    isPresent ? 'bg-signal-cyan' : 'bg-signal-pink'
-                  }`}
-                />
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                  className="group grid w-full grid-cols-[1fr_auto] items-start gap-4 py-7 text-left transition-colors sm:grid-cols-[230px_1fr_auto] sm:items-center sm:py-9 lg:grid-cols-[280px_1fr_auto]"
+                >
+                  <div className="col-span-2 flex items-center gap-2.5 sm:col-span-1">
+                    {isPresent ? (
+                      <span className="signal-dot" aria-hidden="true" />
+                    ) : (
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-white/30"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="font-mono-meta text-[#52efd3]">
+                      {job.period}
+                    </span>
+                  </div>
 
-                {index === 0 ? (
-                  <BorderGlow
-                    backgroundColor="rgba(21, 21, 24, 0.9)"
-                    colors={['#00F0FF', '#CCFF00', '#FF2E9B']}
-                    glowColor="184 100 50"
-                    borderRadius={2}
-                    glowRadius={28}
-                    glowIntensity={0.68}
-                    className="!border-2 !border-void-line shadow-brutal backdrop-blur-xl"
+                  <div>
+                    <h3 className="text-[clamp(1.5rem,3vw,2.5rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#f2f5f6] transition-colors group-hover:text-white">
+                      {job.company}
+                    </h3>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-[#98a6b0] sm:text-[17px]">
+                      <span className="font-medium text-[#d2dce2]">{job.title}</span>
+                      <span className="text-white/25" aria-hidden="true">·</span>
+                      <span>{job.location}</span>
+                      {months > 0 && (
+                        <>
+                          <span className="text-white/25" aria-hidden="true">·</span>
+                          <span className="font-mono-meta text-white/50">
+                            {formatDuration(months)}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <span
+                    aria-hidden="true"
+                    className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-all duration-200 ${
+                      isOpen
+                        ? 'border-[#52efd3]/60 bg-[#52efd3]/12 text-[#52efd3]'
+                        : 'border-white/15 bg-white/[0.02] text-[#b4bfc7] group-hover:border-[#52efd3]/45 group-hover:text-[#52efd3]'
+                    }`}
                   >
-                    {cardBody}
-                  </BorderGlow>
-                ) : (
-                  <SpotlightCard
-                    spotlightColor="#FF2E9B"
-                    intensity={0.18}
-                    spotlightSize={320}
-                    borderGlow={0.65}
-                    className="brutal-panel-hover !rounded-[2px] !border-2 !border-void-line !bg-void-surface/90 !p-0 shadow-brutal backdrop-blur-xl"
-                  >
-                    {cardBody}
-                  </SpotlightCard>
-                )}
-              </motion.div>
+                    <Plus
+                      size={18}
+                      className={`transition-transform duration-200 ${
+                        isOpen ? 'rotate-45' : 'rotate-0'
+                      }`}
+                    />
+                  </span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      initial={reduced ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                      transition={{ duration: reduced ? 0 : 0.32, ease: [0.23, 1, 0.32, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-8 sm:pl-[230px] sm:pr-14 lg:pl-[280px]">
+                        <ul className="grid gap-3.5 text-[15px] leading-[1.6] text-[#c0cbd2] sm:text-[16px]">
+                          {job.achievements.map((item) => (
+                            <li key={item} className="relative pl-5">
+                              <span
+                                aria-hidden="true"
+                                className="absolute left-0 top-[0.68em] h-[2px] w-2.5 bg-[#52efd3]"
+                              />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.article>
             )
           })}
         </div>

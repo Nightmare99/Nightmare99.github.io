@@ -7,15 +7,11 @@ import type {
   SkillCategory,
   Education,
   Achievement,
+  WritingPost,
   Contact
 } from '@/types/portfolio';
 
 const COLLECTION_PATH = 'portfolio/data';
-
-// Firestore calls made with an unreachable/misconfigured project can hang
-// indefinitely rather than rejecting. Every fetch below is raced against this
-// timeout so the UI always falls back to bundled sample data instead of
-// showing a "fetching" state forever.
 const FETCH_TIMEOUT_MS = 6000;
 
 function withTimeout<T>(promise: Promise<T>, ms = FETCH_TIMEOUT_MS): Promise<T> {
@@ -27,22 +23,29 @@ function withTimeout<T>(promise: Promise<T>, ms = FETCH_TIMEOUT_MS): Promise<T> 
   ]);
 }
 
+let profilePromise: Promise<Profile | null> | null = null;
+
 /**
- * Fetch profile data
+ * Fetch profile data (shared single in-flight/cached read across sections)
  */
-export async function getProfile(): Promise<Profile | null> {
-  try {
-    const docRef = doc(db, 'portfolio', 'profile');
-    const docSnap = await withTimeout(getDoc(docRef));
-    
-    if (docSnap.exists()) {
-      return docSnap.data() as Profile;
-    }
-    return null;
-  } catch (error) {
-    console.error('Error fetching profile:', error);
-    return null;
+export function getProfile(): Promise<Profile | null> {
+  if (!profilePromise) {
+    profilePromise = (async () => {
+      try {
+        const docRef = doc(db, 'portfolio', 'profile');
+        const docSnap = await withTimeout(getDoc(docRef));
+
+        if (docSnap.exists()) {
+          return docSnap.data() as Profile;
+        }
+        return null;
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+        return null;
+      }
+    })();
   }
+  return profilePromise;
 }
 
 /**
@@ -55,7 +58,7 @@ export async function getExperiences(): Promise<Experience[]> {
       orderBy('order', 'asc')
     );
     const querySnapshot = await withTimeout(getDocs(q));
-    
+
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
       id: docSnap.id
@@ -76,7 +79,7 @@ export async function getProjects(): Promise<Project[]> {
       orderBy('order', 'asc')
     );
     const querySnapshot = await withTimeout(getDocs(q));
-    
+
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
       id: docSnap.id
@@ -97,7 +100,7 @@ export async function getSkills(): Promise<SkillCategory[]> {
       orderBy('order', 'asc')
     );
     const querySnapshot = await withTimeout(getDocs(q));
-    
+
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
       id: docSnap.id
@@ -118,7 +121,7 @@ export async function getEducation(): Promise<Education[]> {
       orderBy('order', 'asc')
     );
     const querySnapshot = await withTimeout(getDocs(q));
-    
+
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
       id: docSnap.id
@@ -139,7 +142,7 @@ export async function getAchievements(): Promise<Achievement[]> {
       orderBy('order', 'asc')
     );
     const querySnapshot = await withTimeout(getDocs(q));
-    
+
     return querySnapshot.docs.map((docSnap) => ({
       ...(docSnap.data() as DocumentData),
       id: docSnap.id
@@ -151,13 +154,34 @@ export async function getAchievements(): Promise<Achievement[]> {
 }
 
 /**
+ * Fetch all writing posts ordered by order field
+ */
+export async function getWritingPosts(): Promise<WritingPost[]> {
+  try {
+    const q = query(
+      collection(db, `${COLLECTION_PATH}/writing`),
+      orderBy('order', 'asc')
+    );
+    const querySnapshot = await withTimeout(getDocs(q));
+
+    return querySnapshot.docs.map((docSnap) => ({
+      ...(docSnap.data() as DocumentData),
+      id: docSnap.id
+    } as unknown)) as WritingPost[];
+  } catch (error) {
+    console.error('Error fetching writing posts:', error);
+    return [];
+  }
+}
+
+/**
  * Fetch contact information
  */
 export async function getContact(): Promise<Contact | null> {
   try {
     const docRef = doc(db, 'portfolio', 'contact');
     const docSnap = await withTimeout(getDoc(docRef));
-    
+
     if (docSnap.exists()) {
       return docSnap.data() as Contact;
     }
@@ -179,6 +203,7 @@ export async function getAllPortfolioData() {
     skills,
     education,
     achievements,
+    writing,
     contact
   ] = await Promise.all([
     getProfile(),
@@ -187,6 +212,7 @@ export async function getAllPortfolioData() {
     getSkills(),
     getEducation(),
     getAchievements(),
+    getWritingPosts(),
     getContact()
   ]);
 
@@ -197,6 +223,7 @@ export async function getAllPortfolioData() {
     skills,
     education,
     achievements,
+    writing,
     contact
   };
 }

@@ -1,151 +1,111 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { SectionHeading } from '@/components/ui/section-heading'
-import SpotlightCard from '@/components/reactbits/SpotlightCard'
-import { getSkills } from '@/services/portfolioService'
+import { getProfile, getSkills } from '@/services/portfolioService'
+import { usePortfolioData } from '@/hooks/usePortfolioData'
+import { fallbackProfile, fallbackSkillCategories } from '@/data/fallbacks'
 import { getIcon } from '@/lib/iconMap'
-import type { SkillCategory as SkillCategoryType } from '@/types/portfolio'
-
-const fallbackSkillCategories: SkillCategoryType[] = [
-  {
-    title: 'Languages',
-    icon: 'Code',
-    skills: ['Java', 'JavaScript', 'TypeScript', 'HTML', 'CSS', 'Python', 'Node.js', 'REST APIs'],
-    order: 1,
-  },
-  {
-    title: 'Frameworks',
-    icon: 'Layers',
-    skills: [
-      'Angular',
-      'React',
-      'J2EE',
-      'Jest',
-      'Spring',
-      'Spring Boot',
-      'JPA',
-      'Hibernate',
-      'JUnit',
-      'FastAPI',
-      'Pydantic AI',
-      'FastMCP',
-    ],
-    order: 2,
-  },
-  {
-    title: 'Databases',
-    icon: 'Database',
-    skills: ['MongoDB', 'Oracle', 'SQLite', 'Azure SQL Server', 'AlloyDB', 'BigQuery'],
-    order: 3,
-  },
-  {
-    title: 'Cloud & DevOps',
-    icon: 'Cloud',
-    skills: ['Microsoft Azure', 'Google Cloud Platform (GCP)', 'Docker', 'Kubernetes', 'CI/CD Pipelines'],
-    order: 4,
-  },
-  {
-    title: 'Tools',
-    icon: 'Wrench',
-    skills: ['Git', 'Jira', 'Jenkins', 'Microservices', 'Vibe Coding', 'Windsurf', 'Cursor'],
-    order: 5,
-  },
-]
-
-const CATEGORY_ACCENTS = [
-  { color: '#CCFF00', iconBg: 'bg-signal-lime text-void' },
-  { color: '#00F0FF', iconBg: 'bg-signal-cyan text-void' },
-  { color: '#FF2E9B', iconBg: 'bg-signal-pink text-void' },
-  { color: '#00F0FF', iconBg: 'bg-signal-cyan text-void' },
-  { color: '#CCFF00', iconBg: 'bg-signal-lime text-void' },
-]
 
 export function Skills() {
-  const [skillCategories, setSkillCategories] = useState<SkillCategoryType[]>(fallbackSkillCategories)
-  const [loading, setLoading] = useState(true)
+  const skillCategories = usePortfolioData(getSkills, fallbackSkillCategories)
+  const profile = usePortfolioData(getProfile, fallbackProfile)
+  const [selected, setSelected] = useState<string>('All')
+  const reduced = useReducedMotion()
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await getSkills()
-        if (data && data.length > 0) setSkillCategories(data)
-      } catch (error) {
-        console.error('Failed to fetch skills:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
-  }, [])
+  const description =
+    profile.sectionCopy?.skillsDescription ??
+    fallbackProfile.sectionCopy?.skillsDescription
 
-  const totalSkills = skillCategories.reduce((acc, c) => acc + c.skills.length, 0)
+  const visibleCategories =
+    selected === 'All'
+      ? skillCategories
+      : skillCategories.filter((cat) => cat.title === selected)
 
   return (
-    <section id="skills" className="relative py-24 md:py-28 lg:py-32">
-      <div className="container mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        <SectionHeading
-          index="03"
-          eyebrow={loading ? 'syncing /registry' : '/registry'}
-          title="Package"
-          accentTitle="registry"
-          description={`${totalSkills} dependencies resolved across ${skillCategories.length} namespaces.`}
-          accent="lime"
-        />
+    <section
+      id="skills"
+      className="relative z-10 border-b border-white/[0.09] py-20 sm:py-28 lg:py-36"
+    >
+      <div className="container-map">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
+            <div className="lg:sticky lg:top-28">
+              <SectionHeading
+                index="03"
+                eyebrow="Technical Stack"
+                title="Core"
+                italicAccent="capabilities"
+                description={description}
+              />
 
-        {/* Category Bento Grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
-          {skillCategories.map((category, index) => {
-            const Icon = getIcon(category.icon)
-            const theme = CATEGORY_ACCENTS[index % CATEGORY_ACCENTS.length]
-            const isWide = index === 1
-
-            return (
-              <motion.div
-                key={`${category.title}-${index}`}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.45, delay: index * 0.06 }}
-                className={isWide ? 'md:col-span-2 lg:col-span-2' : ''}
+              <div
+                role="tablist"
+                aria-label="Filter skills by category"
+                className="mt-7 flex flex-wrap gap-2"
               >
-                <SpotlightCard
-                  spotlightColor={theme.color}
-                  intensity={0.16}
-                  spotlightSize={260}
-                  borderGlow={0.55}
-                  className="brutal-panel-hover h-full !rounded-[2px] !border-2 !border-void-line !bg-void-surface/90 !p-6 shadow-brutal backdrop-blur-xl"
+                {['All', ...skillCategories.map((c) => c.title)].map((tab) => {
+                  const isActive = selected === tab
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setSelected(tab)}
+                      className={`pressable min-h-[38px] rounded-full border px-3.5 text-[12.5px] font-medium transition-colors duration-200 ${
+                        isActive
+                          ? 'border-[#52efd3]/60 bg-[#52efd3]/15 text-[#52efd3]'
+                          : 'border-white/[0.11] bg-white/[0.02] text-[#98a6b0] hover:border-white/25 hover:text-[#f2f5f6]'
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-white/[0.11] lg:col-span-8">
+            {visibleCategories.map((category, idx) => {
+              const Icon = getIcon(category.icon)
+              return (
+                <motion.div
+                  key={category.title}
+                  initial={reduced ? false : { opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="grid grid-cols-1 gap-5 border-b border-white/[0.11] py-7 sm:grid-cols-[210px_1fr] sm:items-start sm:py-8"
                 >
-                  <div className="mb-5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`flex h-9 w-9 items-center justify-center border-2 border-void-line ${theme.iconBg}`}
-                      >
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <h3 className="font-display text-lg font-bold text-ink">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#52efd3]/25 bg-[#52efd3]/10">
+                      <Icon className="h-5 w-5 text-[#52efd3]" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="text-[18px] font-medium tracking-[-0.02em] text-[#f2f5f6]">
                         {category.title}
                       </h3>
+                      <span className="font-mono-meta text-[10px] text-white/40">
+                        {category.skills.length} items
+                      </span>
                     </div>
-
-                    <span className="border border-void-line/40 bg-void-raised px-2.5 py-0.5 font-mono text-[0.7rem] text-ink-muted">
-                      {String(category.skills.length).padStart(2, '0')} pkgs
-                    </span>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    {category.skills.map((skill, i) => (
+                    {category.skills.map((skill) => (
                       <span
-                        key={i}
-                        className="border border-void-line/35 bg-void-raised px-3 py-1 font-mono text-xs text-ink-muted transition-colors hover:border-signal-lime hover:bg-signal-lime hover:font-semibold hover:text-void"
+                        key={skill}
+                        className="rounded-lg border border-white/[0.09] bg-[#0a0f14] px-3 py-1.5 text-[13.5px] text-[#ced8de] transition-colors duration-200 hover:border-[#52efd3]/40 hover:text-[#f2f5f6]"
                       >
                         {skill}
                       </span>
                     ))}
                   </div>
-                </SpotlightCard>
-              </motion.div>
-            )
-          })}
+                </motion.div>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

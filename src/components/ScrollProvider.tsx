@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import Lenis from 'lenis'
 import { useScrollStore } from '@/lib/scrollStore'
 
@@ -9,9 +10,11 @@ import { useScrollStore } from '@/lib/scrollStore'
  * separately via IntersectionObserver in useActiveSection.
  */
 export function ScrollProvider({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion()
   const rafRef = useRef<number>()
 
   useEffect(() => {
+    if (reduced) return
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t: number) => 1 - Math.pow(1 - t, 3),
@@ -36,7 +39,7 @@ export function ScrollProvider({ children }: { children: React.ReactNode }) {
       if (rafRef.current) cancelAnimationFrame(rafRef.current)
       lenis.destroy()
     }
-  }, [])
+  }, [reduced])
 
   return <>{children}</>
 }

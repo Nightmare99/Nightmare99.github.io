@@ -1,168 +1,107 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { SectionHeading } from '@/components/ui/section-heading'
-import PixelCard from '@/components/reactbits/PixelCard'
-import { getAchievements } from '@/services/portfolioService'
+import { getAchievements, getProfile } from '@/services/portfolioService'
+import { usePortfolioData } from '@/hooks/usePortfolioData'
+import { fallbackAchievements, fallbackProfile } from '@/data/fallbacks'
 import { getIcon } from '@/lib/iconMap'
-import type { Achievement as AchievementType } from '@/types/portfolio'
-
-const fallbackAchievements: AchievementType[] = [
-  {
-    icon: 'Trophy',
-    title: 'Bravo Award',
-    description: 'Org-wide recognition for outstanding work',
-    organization: 'Walmart Global Tech',
-    date: "Aug '25",
-    color: 'from-blue-600 to-pink-600',
-    order: 1,
-  },
-  {
-    icon: 'Rocket',
-    title: 'Disruptor Award',
-    description: 'Recognition for exemplary innovation',
-    organization: 'Walmart Global Tech',
-    date: "Mar '25",
-    color: 'from-blue-600 to-pink-600',
-    order: 2,
-  },
-  {
-    icon: 'Award',
-    title: 'HackFest 2024 Winner',
-    description: 'Organization-wide hackathon',
-    organization: 'NielsenIQ',
-    date: "Apr '24",
-    color: 'from-blue-600 to-pink-600',
-    order: 3,
-  },
-  {
-    icon: 'Zap',
-    title: 'HackFest 2023 Winner',
-    description: 'Organization-wide hackathon',
-    organization: 'NielsenIQ',
-    date: "Oct '23",
-    color: 'from-blue-600 to-pink-600',
-    order: 4,
-  },
-]
-
-const CARD_PALETTES = [
-  {
-    colors: '#e8ff8a,#CCFF00,#88aa00',
-    glow: '#CCFF00',
-    iconClass: 'bg-signal-lime text-void',
-    badgeClass: 'border-signal-lime bg-void-raised text-signal-lime',
-    hoverClass: 'brutal-panel-hover',
-  },
-  {
-    colors: '#ff99cc,#FF2E9B,#a81462',
-    glow: '#FF2E9B',
-    iconClass: 'bg-signal-pink text-void',
-    badgeClass: 'border-signal-pink bg-void-raised text-signal-pink',
-    hoverClass: 'brutal-panel-pink',
-  },
-  {
-    colors: '#99f9ff,#00F0FF,#008fa0',
-    glow: '#00F0FF',
-    iconClass: 'bg-signal-cyan text-void',
-    badgeClass: 'border-signal-cyan bg-void-raised text-signal-cyan',
-    hoverClass: 'brutal-panel-cyan',
-  },
-  {
-    colors: '#ffffff,#F5F1E8,#CCFF00',
-    glow: '#CCFF00',
-    iconClass: 'bg-signal-lime text-void',
-    badgeClass: 'border-void-line bg-void-raised text-ink',
-    hoverClass: 'brutal-panel-hover',
-  },
-]
 
 export function Achievements() {
-  const [achievements, setAchievements] = useState<AchievementType[]>(fallbackAchievements)
-  const [loading, setLoading] = useState(true)
+  const achievements = usePortfolioData(getAchievements, fallbackAchievements)
+  const profile = usePortfolioData(getProfile, fallbackProfile)
+  const sectionRef = useRef<HTMLElement>(null)
+  const reduced = useReducedMotion()
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await getAchievements()
-        if (data && data.length > 0) setAchievements(data)
-      } catch (error) {
-        console.error('Failed to fetch achievements:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
-  }, [])
+  const description =
+    profile.sectionCopy?.awardsDescription ??
+    fallbackProfile.sectionCopy?.awardsDescription
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  })
+  const sealRotate = useTransform(scrollYProgress, [0, 1], [0, 38])
 
   return (
-    <section id="achievements" className="relative py-24 md:py-28 lg:py-32">
-      <div className="container mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        <SectionHeading
-          index="05"
-          eyebrow={loading ? 'syncing /events' : '/events'}
-          title="Awards &"
-          accentTitle="milestones"
-          description="Notable recognition emitted onto the timeline — hover each card to ignite its pixel field."
-          accent="pink"
-        />
+    <section
+      id="achievements"
+      ref={sectionRef}
+      className="relative z-10 border-b border-white/[0.09] py-20 sm:py-28 lg:py-36"
+    >
+      <div className="container-map">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-28">
+              <SectionHeading
+                index="05"
+                eyebrow="Recognition"
+                title="Honors &"
+                italicAccent="awards"
+                description={description}
+              />
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-7">
-          {achievements.map((achievement, index) => {
-            const Icon = getIcon(achievement.icon)
-            const palette = CARD_PALETTES[index % CARD_PALETTES.length]
-
-            return (
-              <motion.div
-                key={`${achievement.title}-${index}`}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.45, delay: index * 0.08 }}
-                className="h-full"
+              <motion.svg
+                aria-hidden="true"
+                style={reduced ? undefined : { rotate: sealRotate }}
+                viewBox="-116 -116 232 232"
+                fill="none"
+                stroke="#52efd3"
+                className="mt-10 hidden h-56 w-56 opacity-75 lg:block"
               >
-                <PixelCard
-                  colors={palette.colors}
-                  glowColor={palette.glow}
-                  gap={7}
-                  speed={36}
-                  pixelSize={2}
-                  origin="pointer"
-                  opacity={0.72}
-                  glow={0.5}
-                  radius={2}
-                  theme="dark"
-                  className={`!h-full !w-full min-h-[205px] !aspect-auto !border-2 !border-void-line !bg-void-surface/92 shadow-brutal backdrop-blur-xl ${palette.hoverClass}`}
-                >
-                  <div className="relative z-10 flex h-full w-full flex-col justify-between p-6 md:p-7">
-                    <div className="flex items-start justify-between gap-4">
-                      <div
-                        className={`flex h-10 w-10 items-center justify-center border-2 border-void-line ${palette.iconClass}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span
-                        className={`border px-3 py-1 font-mono text-[0.7rem] font-bold ${palette.badgeClass}`}
-                      >
-                        {achievement.date}
-                      </span>
-                    </div>
+                <circle r="108" strokeOpacity="0.22" strokeDasharray="2 6" />
+                {Array.from({ length: 30 }, (_, i) => (
+                  <ellipse
+                    key={i}
+                    rx="32"
+                    ry="86"
+                    cy="-14"
+                    strokeWidth="0.65"
+                    strokeOpacity="0.45"
+                    transform={`rotate(${i * 12})`}
+                  />
+                ))}
+                <circle r="18" strokeOpacity="0.6" strokeWidth="1" />
+                <circle r="3.5" fill="#52efd3" stroke="none" />
+              </motion.svg>
+            </div>
+          </div>
 
-                    <div className="mt-6">
-                      <h3 className="font-display text-xl font-bold text-ink drop-shadow-[0_2px_10px_rgba(14,14,16,0.9)]">
-                        {achievement.title}
+          <div className="border-t border-white/[0.11] lg:col-span-7">
+            {achievements.map((item, idx) => {
+              const Icon = getIcon(item.icon)
+              return (
+                <motion.article
+                  key={item.title}
+                  initial={reduced ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  className="group flex flex-col gap-4 border-b border-white/[0.11] py-7 transition-colors hover:border-white/[0.24] sm:flex-row sm:items-center sm:justify-between sm:py-8"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#52efd3]/25 bg-[#52efd3]/10">
+                      <Icon className="h-5 w-5 text-[#52efd3]" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3 className="text-[clamp(1.35rem,2.3vw,1.95rem)] font-medium leading-tight tracking-[-0.03em] text-[#f2f5f6]">
+                        {item.title}
                       </h3>
-                      <p className="mt-1.5 text-sm text-ink-muted drop-shadow-[0_1px_6px_rgba(14,14,16,0.9)]">
-                        {achievement.description}
+                      <p className="mt-1 text-[15px] font-medium text-[#b9c6ce]">
+                        {item.organization}
                       </p>
-                      <p className="mt-2 font-mono text-xs text-ink-faint">
-                        {achievement.organization}
+                      <p className="mt-1 text-[14.5px] text-[#84929c]">
+                        {item.description}
                       </p>
                     </div>
                   </div>
-                </PixelCard>
-              </motion.div>
-            )
-          })}
+
+                  <span className="font-mono-meta shrink-0 self-start rounded-full border border-white/[0.12] bg-white/[0.02] px-3 py-1.5 text-[#52efd3] sm:self-center">
+                    {item.date}
+                  </span>
+                </motion.article>
+              )
+            })}
+          </div>
         </div>
       </div>
     </section>

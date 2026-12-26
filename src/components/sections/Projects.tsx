@@ -1,221 +1,183 @@
-import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
 import { SectionHeading } from '@/components/ui/section-heading'
-import SpotlightCard from '@/components/reactbits/SpotlightCard'
-import FolderFloat from '@/components/reactbits/FolderFloat'
-import GlareHover from '@/components/reactbits/GlareHover'
-import { getProjects } from '@/services/portfolioService'
-import { getIcon } from '@/lib/iconMap'
+import { getProfile, getProjects } from '@/services/portfolioService'
 import type { Project as ProjectType } from '@/types/portfolio'
+import { usePortfolioData } from '@/hooks/usePortfolioData'
+import { fallbackProfile, fallbackProjects } from '@/data/fallbacks'
+import { ProjectPrint } from '../ProjectPrint'
 
-const fallbackProjects: ProjectType[] = [
-  {
-    title: 'RAP (Reporting Agentic Platform)',
-    description: 'Walmart Global Tech',
-    tech: ['FastAPI', 'FastMCP', 'PydanticAI', 'React.js', 'AlloyDB', 'Google BigQuery'],
-    highlights: [
-      'Built a micro-frontend report generation tool like Tableau/PowerBI, cutting license costs by 20%',
-      'Added AI chatbot to query data conversationally, reducing manual reporting time by 40%',
-    ],
-    icon: 'Zap',
-    order: 1,
-  },
-  {
-    title: 'Prudence',
-    description: 'Walmart Global Tech',
-    tech: ['Spring Boot', 'React.js', 'Azure SQL Server', 'Google BigQuery'],
-    highlights: [
-      'AI-powered insurance claims management tool handling 2B+ cases annually',
-      'Implemented multi-agent fraud detection pipeline, improving investigator efficiency by 72%',
-    ],
-    icon: 'Database',
-    order: 2,
-  },
-  {
-    title: 'OmniSearch',
-    description: 'NielsenIQ',
-    tech: ['Java', 'Spring Boot', 'Angular', 'MongoDB'],
-    highlights: [
-      'Developed a REST-based search engine for item description matching, boosting operational efficiency by 75%',
-    ],
-    icon: 'Code2',
-    order: 3,
-  },
-]
+function resolveProjectUrl(project: ProjectType): string | null {
+  if (project.url) return project.url
+  const desc = project.description?.trim() ?? ''
+  if (/^https?:\/\//i.test(desc)) return desc
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(\/|$)/i.test(desc)) return `https://${desc}`
+  return null
+}
 
-const ACCENTS = [
-  {
-    spotlight: '#CCFF00',
-    folderBack: '#88AA00',
-    folderFront: '#CCFF00',
-    folderLabel: '#0E0E10',
-    itemText: '#CCFF00',
-    iconBg: '#CCFF00',
-    iconColor: 'text-void',
-    orgColor: 'text-signal-lime',
-    hoverShadow: 'brutal-panel-hover',
-    bulletColor: 'text-signal-lime',
-    stageGlow: 'radial-gradient(circle at 50% 82%, rgba(204, 255, 0, 0.14), transparent 65%)',
-  },
-  {
-    spotlight: '#00F0FF',
-    folderBack: '#0099A8',
-    folderFront: '#00F0FF',
-    folderLabel: '#0E0E10',
-    itemText: '#00F0FF',
-    iconBg: '#00F0FF',
-    iconColor: 'text-void',
-    orgColor: 'text-signal-cyan',
-    hoverShadow: 'brutal-panel-cyan',
-    bulletColor: 'text-signal-cyan',
-    stageGlow: 'radial-gradient(circle at 50% 82%, rgba(0, 240, 255, 0.14), transparent 65%)',
-  },
-  {
-    spotlight: '#FF2E9B',
-    folderBack: '#A81462',
-    folderFront: '#FF2E9B',
-    folderLabel: '#F5F1E8',
-    itemText: '#FF2E9B',
-    iconBg: '#FF2E9B',
-    iconColor: 'text-void',
-    orgColor: 'text-signal-pink',
-    hoverShadow: 'brutal-panel-pink',
-    bulletColor: 'text-signal-pink',
-    stageGlow: 'radial-gradient(circle at 50% 82%, rgba(255, 46, 155, 0.15), transparent 65%)',
-  },
-]
+function ProjectCard({
+  project,
+  index,
+  total,
+}: {
+  project: ProjectType
+  index: number
+  total: number
+}) {
+  const cardRef = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ['start end', 'end start'],
+  })
 
-export function Projects() {
-  const [projects, setProjects] = useState<ProjectType[]>(fallbackProjects)
-  const [loading, setLoading] = useState(true)
+  const targetScale = 1 - (total - 1 - index) * 0.028
+  const scale = useTransform(scrollYProgress, [0.55, 1], [1, targetScale])
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const data = await getProjects()
-        if (data && data.length > 0) setProjects(data)
-      } catch (error) {
-        console.error('Failed to fetch projects:', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchData()
-  }, [])
+  const [name, expansionRaw] = project.title.split(' (')
+  const expansion = expansionRaw ? expansionRaw.replace(/\)$/, '') : null
+  const href = resolveProjectUrl(project)
+  const metrics = project.metrics ?? []
 
   return (
-    <section id="projects" className="relative overflow-visible py-24 md:py-28 lg:py-32">
-      <div className="container mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
+    <div
+      ref={cardRef}
+      className="lg:sticky"
+      style={{ top: `calc(96px + ${index * 24}px)` }}
+    >
+      <motion.article
+        style={reduced ? undefined : { scale }}
+        className="map-panel group grid grid-cols-1 gap-6 p-4 shadow-[0_24px_70px_rgba(0,0,0,0.55)] transition-colors duration-300 hover:border-white/[0.2] sm:p-6 lg:grid-cols-12 lg:gap-8 lg:p-7"
+      >
+        {/* Visual blueprint schematic */}
+        <div className="lg:col-span-5">
+          <ProjectPrint variant={index} />
+        </div>
+
+        {/* Case-study details */}
+        <div className="flex flex-col justify-between py-1 lg:col-span-7 lg:py-2">
+          <div>
+            <div className="flex items-center justify-between gap-4">
+              {href ? (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono-meta inline-flex items-center gap-1.5 text-[#52efd3] transition-opacity hover:opacity-80"
+                >
+                  <span>{project.description}</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="font-mono-meta text-[#52efd3]">
+                  {project.description}
+                </span>
+              )}
+              <span className="font-mono-meta shrink-0 whitespace-nowrap text-white/35">
+                0{index + 1} / 0{total}
+              </span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-[clamp(1.85rem,3.6vw,3.2rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[#f2f5f6]">
+                {name}
+              </h3>
+
+              {href && (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-ghost !min-h-[38px] !px-4 !text-[12.5px]"
+                >
+                  <span>Visit</span>
+                  <ArrowUpRight size={14} className="text-[#52efd3]" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+
+            {expansion && (
+              <p className="mt-1 font-serif-accent text-[clamp(1.15rem,1.8vw,1.5rem)] text-[#9bb0ba]">
+                {expansion}
+              </p>
+            )}
+
+            {metrics.length > 0 && (
+              <div className="mt-6 grid grid-cols-2 gap-3 border-y border-white/[0.08] py-4">
+                {metrics.map((m) => (
+                  <div key={m.label}>
+                    <div className="tabular-nums text-[22px] font-semibold leading-none tracking-[-0.03em] text-[#52efd3] sm:text-[26px]">
+                      {m.value}
+                    </div>
+                    <div className="mt-1 text-[12.5px] text-[#8d9ba5]">
+                      {m.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <ul className="mt-5 grid gap-3 text-[15px] leading-[1.58] text-[#c4cfd6] sm:text-[16px]">
+              {project.highlights.map((line) => (
+                <li key={line} className="relative pl-5">
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-[0.68em] h-[2px] w-2.5 bg-[#52efd3]"
+                  />
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-7 flex flex-wrap gap-2 border-t border-white/[0.08] pt-5">
+            {project.tech.map((item) => (
+              <span
+                key={item}
+                className="font-mono-meta rounded-full border border-white/[0.11] bg-white/[0.025] px-3 py-1.5 text-[10.5px] text-[#d1dce2]"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </motion.article>
+    </div>
+  )
+}
+
+export function Projects() {
+  const projects = usePortfolioData(getProjects, fallbackProjects)
+  const profile = usePortfolioData(getProfile, fallbackProfile)
+
+  const description =
+    profile.sectionCopy?.projectsDescription ??
+    fallbackProfile.sectionCopy?.projectsDescription
+
+  return (
+    <section
+      id="projects"
+      className="relative z-10 border-b border-white/[0.09] py-20 sm:py-28 lg:py-36"
+    >
+      <div className="container-map">
         <SectionHeading
           index="02"
-          eyebrow={loading ? 'syncing /services' : '/services'}
-          title="Service"
-          accentTitle="catalog"
-          description="Click any project’s interactive folder to unpack and drag its live tech stack."
-          accent="pink"
+          eyebrow="Production Systems"
+          title="Selected"
+          italicAccent="work"
+          description={description}
         />
 
-        {/* Unified Project Cards + Interactive FolderFloat Tech Stack */}
-        <div className="grid grid-cols-1 gap-7 lg:grid-cols-3">
-          {projects.map((project, index) => {
-            const Icon = getIcon(project.icon)
-            const palette = ACCENTS[index % ACCENTS.length]
-            const shortTitle = project.title.split('(')[0].trim()
-
-            return (
-              <motion.div
-                key={`${project.title}-${index}`}
-                initial={{ opacity: 0, y: 26 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-                className="h-full"
-              >
-                <SpotlightCard
-                  spotlightColor={palette.spotlight}
-                  intensity={0.16}
-                  spotlightSize={300}
-                  borderGlow={0.55}
-                  className={`flex h-full flex-col !rounded-[2px] !border-2 !border-void-line !bg-void-surface/92 !p-0 shadow-brutal backdrop-blur-xl transition-all duration-150 ${palette.hoverShadow}`}
-                >
-                  {/* Brutalist Card Top Header Bar */}
-                  <div className="flex items-center justify-between border-b-2 border-void-line bg-void-raised px-4 py-2.5">
-                    <div className="flex items-center gap-2.5">
-                      <GlareHover
-                        width="30px"
-                        height="30px"
-                        background={palette.iconBg}
-                        borderRadius="2px"
-                        borderColor="#F5F1E8"
-                        glareColor="#F5F1E8"
-                        glareOpacity={0.5}
-                        className={`!border-2 ${palette.iconColor}`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                      </GlareHover>
-                      <span className="font-mono text-xs font-bold text-ink">
-                        {String(index + 1).padStart(2, '0')} // {shortTitle.toLowerCase()}
-                      </span>
-                    </div>
-
-                    <span className="inline-flex items-center gap-2 font-mono text-[0.68rem] font-semibold text-signal-cyan">
-                      <span className="status-blip text-signal-cyan" />
-                      healthy
-                    </span>
-                  </div>
-
-                  {/* Interactive FolderFloat Tech Stack Stage */}
-                  <div
-                    className="relative flex flex-col items-center justify-end border-b-2 border-void-line bg-void-deep/90 px-4 pb-6 pt-44"
-                    style={{ backgroundImage: palette.stageGlow }}
-                  >
-                    <FolderFloat
-                      key={`${project.title}-${project.tech.join('|')}`}
-                      items={project.tech}
-                      label={`${shortTitle} Stack`}
-                      sublabel={`${project.tech.length} techs • click folder`}
-                      trigger="click"
-                      defaultOpen={index === 0}
-                      physics={true}
-                      drift={0.6}
-                      folderColor={palette.folderBack}
-                      frontColor={palette.folderFront}
-                      paperColor="#F5F1E8"
-                      itemColor="#18181B"
-                      itemTextColor={palette.itemText}
-                      labelColor={palette.folderLabel}
-                      width={196}
-                      height={120}
-                      radius={6}
-                      spread={118}
-                      lift={48}
-                    />
-                  </div>
-
-                  {/* Project Details Body */}
-                  <div className="flex flex-1 flex-col p-6">
-                    <div>
-                      <h3 className="font-display text-xl font-bold leading-snug text-ink">
-                        {project.title}
-                      </h3>
-                      <p className={`mt-1 font-mono text-xs font-semibold ${palette.orgColor}`}>
-                        {project.description}
-                      </p>
-                    </div>
-
-                    <ul className="mt-5 flex-1 space-y-2.5 border-t-2 border-void-line/20 pt-4">
-                      {project.highlights.map((highlight, i) => (
-                        <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-ink-muted">
-                          <span className={`mt-0.5 font-mono font-bold ${palette.bulletColor}`}>▸</span>
-                          <span>{highlight}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </SpotlightCard>
-              </motion.div>
-            )
-          })}
+        <div className="mt-12 flex flex-col gap-6 sm:mt-16 lg:gap-10">
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={project.title}
+              project={project}
+              index={index}
+              total={projects.length}
+            />
+          ))}
         </div>
       </div>
     </section>
